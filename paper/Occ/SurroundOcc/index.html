@@ -1,0 +1,8370 @@
+<!DOCTYPE html><html lang="zh" class="no-js"><head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+        <meta name="author" content="Gongzihang6">
+      
+      
+        <link rel="canonical" href="https://github.com/Gongzihang6/gzhSLAM/paper/Occ/SurroundOcc/">
+      
+      
+        <link rel="prev" href="../OccWorld/">
+      
+      
+        <link rel="next" href="../GaussianWorld/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>SurroundOcc: Multi-Camera 3D Occupancy Prediction for Autonomous Driving - SLAM学习之旅</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  <link href="../../../assets/stylesheets/glightbox.min.css" rel="stylesheet"><script src="../../../assets/javascripts/glightbox.min.js"></script><style id="glightbox-style">
+            html.glightbox-open { overflow: initial; height: 100%; }
+            .gslide-title { margin-top: 0px; user-select: text; }
+            .gslide-desc { color: #666; user-select: text; }
+            .gslide-image img { background: white; }
+            .gscrollbar-fixer { padding-right: 15px; }
+            .gdesc-inner { font-size: 0.75rem; }
+            body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
+            body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
+            body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
+        </style></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="grey" data-md-color-accent="purple">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#surroundocc-multi-camera-3d-occupancy-prediction-for-autonomous-driving" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../../.." title="SLAM学习之旅" class="md-header__button md-logo" aria-label="SLAM学习之旅" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"></path></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            SLAM学习之旅
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              SurroundOcc: Multi-Camera 3D Occupancy Prediction for Autonomous Driving
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="grey" data-md-color-accent="purple" aria-label="Switch to dark mode" type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"></path></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="grey" data-md-color-accent="lime" aria-label="Switch to light mode" type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"></path></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required="">
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix="">
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Gongzihang6/gzhSLAM" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"></path></svg>
+  </div>
+  <div class="md-source__repository">
+    Gongzihang6/gzhSLAM
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="标签" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  首页
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../%E8%A7%86%E8%A7%89SLAM%E5%8D%81%E5%9B%9B%E8%AE%B2/ch2%E5%88%9D%E5%A7%8Bslam/%E5%88%9D%E8%AF%86SLAM/" class="md-tabs__link">
+          
+  
+  
+  视觉SLAM十四讲
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../%E8%87%AA%E5%8A%A8%E9%A9%BE%E9%A9%B6%E4%B8%8E%E6%9C%BA%E5%99%A8%E4%BA%BA%E4%B8%AD%E7%9A%84SLAM%E6%8A%80%E6%9C%AF/ch2%E5%9F%BA%E7%A1%80%E6%95%B0%E5%AD%A6%E7%9F%A5%E8%AF%86%E5%9B%9E%E9%A1%BE/%E5%8D%A1%E5%B0%94%E6%9B%BC%E6%BB%A4%E6%B3%A2%E5%99%A8%E7%9A%84%E5%90%84%E7%A7%8D%E6%8E%A8%E5%AF%BC/" class="md-tabs__link">
+          
+  
+  
+  自动驾驶与机器人中的SLAM技术
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../3DGS/3DGS/" class="md-tabs__link">
+          
+  
+  
+  paper
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../SLAM%E9%9D%A2%E7%BB%8F/SLAM%E9%9D%A2%E7%BB%8F1/" class="md-tabs__link">
+          
+  
+  
+  SLAM面经
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../%E8%87%AA%E5%8A%A8%E9%A9%BE%E9%A9%B6%E9%9D%A2%E7%BB%8F/BEV%E5%9F%BA%E7%A1%80/" class="md-tabs__link">
+          
+  
+  
+  自动驾驶面经
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../%E5%85%B6%E4%BB%96/%E7%9F%A9%E9%98%B5%E5%88%86%E8%A7%A3/" class="md-tabs__link">
+          
+  
+  
+  其他
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="SLAM学习之旅" class="md-nav__button md-logo" aria-label="SLAM学习之旅" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"></path></svg>
+
+    </a>
+    SLAM学习之旅
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Gongzihang6/gzhSLAM" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"></path></svg>
+  </div>
+  <div class="md-source__repository">
+    Gongzihang6/gzhSLAM
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix="">
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2">
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    视觉SLAM十四讲
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    视觉SLAM十四讲
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_1">
+        
+          
+          <label class="md-nav__link" for="__nav_2_1" id="__nav_2_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第2讲-初识SLAM
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    第2讲-初识SLAM
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E8%A7%86%E8%A7%89SLAM%E5%8D%81%E5%9B%9B%E8%AE%B2/ch2%E5%88%9D%E5%A7%8Bslam/%E5%88%9D%E8%AF%86SLAM/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    初识SLAM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_2">
+        
+          
+          <label class="md-nav__link" for="__nav_2_2" id="__nav_2_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第4讲-李群与李代数
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    第4讲-李群与李代数
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E8%A7%86%E8%A7%89SLAM%E5%8D%81%E5%9B%9B%E8%AE%B2/ch4%E6%9D%8E%E7%BE%A4%E4%B8%8E%E6%9D%8E%E4%BB%A3%E6%95%B0/%E6%9D%8E%E7%BE%A4%E4%B8%8E%E6%9D%8E%E4%BB%A3%E6%95%B0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    李群与李代数
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E8%A7%86%E8%A7%89SLAM%E5%8D%81%E5%9B%9B%E8%AE%B2/ch4%E6%9D%8E%E7%BE%A4%E4%B8%8E%E6%9D%8E%E4%BB%A3%E6%95%B0/%E5%B7%A6%E6%89%B0%E5%8A%A8%E5%92%8C%E5%8F%B3%E6%89%B0%E5%8A%A8%E7%9A%84%E5%8C%BA%E5%88%AB/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    左扰动和右扰动的区别
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_3">
+        
+          
+          <label class="md-nav__link" for="__nav_2_3" id="__nav_2_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第6讲-非线性优化
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    第6讲-非线性优化
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E8%A7%86%E8%A7%89SLAM%E5%8D%81%E5%9B%9B%E8%AE%B2/ch6%E9%9D%9E%E7%BA%BF%E6%80%A7%E4%BC%98%E5%8C%96/%E9%9D%9E%E7%BA%BF%E6%80%A7%E6%9C%80%E5%B0%8F%E4%BA%8C%E4%B9%98/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    非线性最小二乘
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E8%A7%86%E8%A7%89SLAM%E5%8D%81%E5%9B%9B%E8%AE%B2/ch6%E9%9D%9E%E7%BA%BF%E6%80%A7%E4%BC%98%E5%8C%96/%E9%AB%98%E6%96%AF%E7%89%9B%E9%A1%BF%E6%B3%95/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    高斯牛顿法
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E8%A7%86%E8%A7%89SLAM%E5%8D%81%E5%9B%9B%E8%AE%B2/ch6%E9%9D%9E%E7%BA%BF%E6%80%A7%E4%BC%98%E5%8C%96/LM%E6%96%B9%E6%B3%95/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    列文伯格-马夸尔特方法
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_4">
+        
+          
+          <label class="md-nav__link" for="__nav_2_4" id="__nav_2_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第7讲-视觉里程计1
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    第7讲-视觉里程计1
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E8%A7%86%E8%A7%89SLAM%E5%8D%81%E5%9B%9B%E8%AE%B2/ch7%E8%A7%86%E8%A7%89%E9%87%8C%E7%A8%8B%E8%AE%A11/%E8%A7%86%E8%A7%89%E9%87%8C%E7%A8%8B%E8%AE%A11/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    视觉里程计 1
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E8%A7%86%E8%A7%89SLAM%E5%8D%81%E5%9B%9B%E8%AE%B2/ch7%E8%A7%86%E8%A7%89%E9%87%8C%E7%A8%8B%E8%AE%A11/ICP/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3D-3D：ICP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E8%A7%86%E8%A7%89SLAM%E5%8D%81%E5%9B%9B%E8%AE%B2/ch7%E8%A7%86%E8%A7%89%E9%87%8C%E7%A8%8B%E8%AE%A11/%E7%82%B9%E4%BA%91%E5%85%B3%E9%94%AE%E7%82%B9%E4%B8%8E%E7%89%B9%E5%BE%81%E6%8F%8F%E8%BF%B0%E5%AD%90/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3D 点云关键点
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_5">
+        
+          
+          <label class="md-nav__link" for="__nav_2_5" id="__nav_2_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第8讲-视觉里程计2
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    第8讲-视觉里程计2
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E8%A7%86%E8%A7%89SLAM%E5%8D%81%E5%9B%9B%E8%AE%B2/ch8%E8%A7%86%E8%A7%89%E9%87%8C%E7%A8%8B%E8%AE%A12/%E7%9B%B4%E6%8E%A5%E6%B3%95/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    直接法
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_6">
+        
+          
+          <label class="md-nav__link" for="__nav_2_6" id="__nav_2_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第9讲-后端1
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    第9讲-后端1
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E8%A7%86%E8%A7%89SLAM%E5%8D%81%E5%9B%9B%E8%AE%B2/ch9%E5%90%8E%E7%AB%AF1/%E6%A6%82%E8%BF%B0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概述
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E8%A7%86%E8%A7%89SLAM%E5%8D%81%E5%9B%9B%E8%AE%B2/ch9%E5%90%8E%E7%AB%AF1/BA%E4%B8%8E%E5%9B%BE%E4%BC%98%E5%8C%96/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    BA与图优化
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_7">
+        
+          
+          <label class="md-nav__link" for="__nav_2_7" id="__nav_2_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第10讲-后端2
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    第10讲-后端2
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E8%A7%86%E8%A7%89SLAM%E5%8D%81%E5%9B%9B%E8%AE%B2/ch10%E5%90%8E%E7%AB%AF2/%E4%BD%8D%E5%A7%BF%E5%9B%BE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    位姿图
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_8">
+        
+          
+          <label class="md-nav__link" for="__nav_2_8" id="__nav_2_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第13讲-实践SLAM系统
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    第13讲-实践SLAM系统
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E8%A7%86%E8%A7%89SLAM%E5%8D%81%E5%9B%9B%E8%AE%B2/ch13%E5%AE%9E%E8%B7%B5SLAM%E7%B3%BB%E7%BB%9F/C%2B%2B%E6%99%BA%E8%83%BD%E6%8C%87%E9%92%88%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%E6%9C%BA%E5%88%B6/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    C++智能指针
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E8%A7%86%E8%A7%89SLAM%E5%8D%81%E5%9B%9B%E8%AE%B2/ch13%E5%AE%9E%E8%B7%B5SLAM%E7%B3%BB%E7%BB%9F/cvcalcOpticalFlowPyrLK%E5%87%BD%E6%95%B0%E8%AF%A6%E8%A7%A3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    cv::calcOpticalFlowPyrLK 函数详解
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_9">
+        
+          
+          <label class="md-nav__link" for="__nav_2_9" id="__nav_2_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    课后习题
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    课后习题
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E8%A7%86%E8%A7%89SLAM%E5%8D%81%E5%9B%9B%E8%AE%B2/%E8%AF%BE%E5%90%8E%E4%B9%A0%E9%A2%98/ch03-%E4%B8%89%E7%BB%B4%E7%A9%BA%E9%97%B4%E5%88%9A%E4%BD%93%E8%BF%90%E5%8A%A8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ch03-三维空间刚体运动
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E8%A7%86%E8%A7%89SLAM%E5%8D%81%E5%9B%9B%E8%AE%B2/%E8%AF%BE%E5%90%8E%E4%B9%A0%E9%A2%98/ch04-%E6%9D%8E%E7%BE%A4%E4%B8%8E%E6%9D%8E%E4%BB%A3%E6%95%B0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ch04-李群与李代数
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E8%A7%86%E8%A7%89SLAM%E5%8D%81%E5%9B%9B%E8%AE%B2/%E8%AF%BE%E5%90%8E%E4%B9%A0%E9%A2%98/ch05-%E7%9B%B8%E6%9C%BA%E4%B8%8E%E5%9B%BE%E5%83%8F/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ch05-相机与图像
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E8%A7%86%E8%A7%89SLAM%E5%8D%81%E5%9B%9B%E8%AE%B2/%E8%AF%BE%E5%90%8E%E4%B9%A0%E9%A2%98/ch06-%E9%9D%9E%E7%BA%BF%E6%80%A7%E4%BC%98%E5%8C%96/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ch06-非线性优化
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E8%A7%86%E8%A7%89SLAM%E5%8D%81%E5%9B%9B%E8%AE%B2/%E8%AF%BE%E5%90%8E%E4%B9%A0%E9%A2%98/ch07-%E8%A7%86%E8%A7%89%E9%87%8C%E7%A8%8B%E8%AE%A11/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ch07-视觉里程计1
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3">
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    自动驾驶与机器人中的SLAM技术
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    自动驾驶与机器人中的SLAM技术
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_1">
+        
+          
+          <label class="md-nav__link" for="__nav_3_1" id="__nav_3_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第二章-基础数学知识回顾
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    第二章-基础数学知识回顾
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E8%87%AA%E5%8A%A8%E9%A9%BE%E9%A9%B6%E4%B8%8E%E6%9C%BA%E5%99%A8%E4%BA%BA%E4%B8%AD%E7%9A%84SLAM%E6%8A%80%E6%9C%AF/ch2%E5%9F%BA%E7%A1%80%E6%95%B0%E5%AD%A6%E7%9F%A5%E8%AF%86%E5%9B%9E%E9%A1%BE/%E5%8D%A1%E5%B0%94%E6%9B%BC%E6%BB%A4%E6%B3%A2%E5%99%A8%E7%9A%84%E5%90%84%E7%A7%8D%E6%8E%A8%E5%AF%BC/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    卡尔曼滤波器的各种推导
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E8%87%AA%E5%8A%A8%E9%A9%BE%E9%A9%B6%E4%B8%8E%E6%9C%BA%E5%99%A8%E4%BA%BA%E4%B8%AD%E7%9A%84SLAM%E6%8A%80%E6%9C%AF/ch2%E5%9F%BA%E7%A1%80%E6%95%B0%E5%AD%A6%E7%9F%A5%E8%AF%86%E5%9B%9E%E9%A1%BE/%E6%97%8B%E8%BD%AC%E7%9A%84%E8%A1%A8%E7%A4%BA/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    旋转的表示
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_2">
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第三章-惯性导航与组合导航
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    第三章-惯性导航与组合导航
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E8%87%AA%E5%8A%A8%E9%A9%BE%E9%A9%B6%E4%B8%8E%E6%9C%BA%E5%99%A8%E4%BA%BA%E4%B8%AD%E7%9A%84SLAM%E6%8A%80%E6%9C%AF/ch3%E6%83%AF%E6%80%A7%E5%AF%BC%E8%88%AA%E4%B8%8E%E7%BB%84%E5%90%88%E5%AF%BC%E8%88%AA/IMU%E8%BF%90%E5%8A%A8%E5%AD%A6/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    IMU 运动学
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E8%87%AA%E5%8A%A8%E9%A9%BE%E9%A9%B6%E4%B8%8E%E6%9C%BA%E5%99%A8%E4%BA%BA%E4%B8%AD%E7%9A%84SLAM%E6%8A%80%E6%9C%AF/ch3%E6%83%AF%E6%80%A7%E5%AF%BC%E8%88%AA%E4%B8%8E%E7%BB%84%E5%90%88%E5%AF%BC%E8%88%AA/IMU%E7%9A%84%E9%9D%99%E6%AD%A2%E5%88%9D%E5%A7%8B%E5%8C%96/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    IMU的静止初始化
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E8%87%AA%E5%8A%A8%E9%A9%BE%E9%A9%B6%E4%B8%8E%E6%9C%BA%E5%99%A8%E4%BA%BA%E4%B8%AD%E7%9A%84SLAM%E6%8A%80%E6%9C%AF/ch3%E6%83%AF%E6%80%A7%E5%AF%BC%E8%88%AA%E4%B8%8E%E7%BB%84%E5%90%88%E5%AF%BC%E8%88%AA/%E8%AF%AF%E5%B7%AE%E7%8A%B6%E6%80%81%E5%8D%A1%E5%B0%94%E6%9B%BC%E6%BB%A4%E6%B3%A2%E5%99%A8ESKF/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    误差状态卡尔曼滤波器的推导和理解
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_3">
+        
+          
+          <label class="md-nav__link" for="__nav_3_3" id="__nav_3_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第五章-基础点云处理
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    第五章-基础点云处理
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E8%87%AA%E5%8A%A8%E9%A9%BE%E9%A9%B6%E4%B8%8E%E6%9C%BA%E5%99%A8%E4%BA%BA%E4%B8%AD%E7%9A%84SLAM%E6%8A%80%E6%9C%AF/ch5%E5%9F%BA%E7%A1%80%E7%82%B9%E4%BA%91%E5%A4%84%E7%90%86/%E6%9C%80%E8%BF%91%E9%82%BB%E9%97%AE%E9%A2%98/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    最近邻问题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_4">
+        
+          
+          <label class="md-nav__link" for="__nav_3_4" id="__nav_3_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第七章-3DSLAM
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    第七章-3DSLAM
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E8%87%AA%E5%8A%A8%E9%A9%BE%E9%A9%B6%E4%B8%8E%E6%9C%BA%E5%99%A8%E4%BA%BA%E4%B8%AD%E7%9A%84SLAM%E6%8A%80%E6%9C%AF/ch7-3DSLAM/%E6%9D%BE%E8%80%A6%E5%90%88LIO%E7%B3%BB%E7%BB%9F/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    松耦合LIO系统
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_5">
+        
+          
+          <label class="md-nav__link" for="__nav_3_5" id="__nav_3_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第八章-紧耦合LIO系统
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    第八章-紧耦合LIO系统
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E8%87%AA%E5%8A%A8%E9%A9%BE%E9%A9%B6%E4%B8%8E%E6%9C%BA%E5%99%A8%E4%BA%BA%E4%B8%AD%E7%9A%84SLAM%E6%8A%80%E6%9C%AF/ch8%E7%B4%A7%E8%80%A6%E5%90%88LIO%E7%B3%BB%E7%BB%9F/%E5%9F%BA%E4%BA%8EIEKF%E7%9A%84LIO%E7%B3%BB%E7%BB%9F/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    基于 IEKF 的 LIO 系统
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E8%87%AA%E5%8A%A8%E9%A9%BE%E9%A9%B6%E4%B8%8E%E6%9C%BA%E5%99%A8%E4%BA%BA%E4%B8%AD%E7%9A%84SLAM%E6%8A%80%E6%9C%AF/ch8%E7%B4%A7%E8%80%A6%E5%90%88LIO%E7%B3%BB%E7%BB%9F/%E7%B4%A7%E8%80%A6%E5%90%88%E7%9A%84%E5%8E%9F%E7%90%86%E4%B8%8E%E4%BC%98%E7%82%B9/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    紧耦合的原理与优点
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E8%87%AA%E5%8A%A8%E9%A9%BE%E9%A9%B6%E4%B8%8E%E6%9C%BA%E5%99%A8%E4%BA%BA%E4%B8%AD%E7%9A%84SLAM%E6%8A%80%E6%9C%AF/ch8%E7%B4%A7%E8%80%A6%E5%90%88LIO%E7%B3%BB%E7%BB%9F/%E7%B4%A7%E8%80%A6%E5%90%88IESKF%E4%B8%8E%E4%BC%98%E5%8C%96%E7%90%86%E8%AE%BA/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    紧耦合IESKF与优化理论
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_6">
+        
+          
+          <label class="md-nav__link" for="__nav_3_6" id="__nav_3_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    课后习题
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    课后习题
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E8%87%AA%E5%8A%A8%E9%A9%BE%E9%A9%B6%E4%B8%8E%E6%9C%BA%E5%99%A8%E4%BA%BA%E4%B8%AD%E7%9A%84SLAM%E6%8A%80%E6%9C%AF/%E8%AF%BE%E5%90%8E%E4%B9%A0%E9%A2%98/ch073DSLAM/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ch07-3DSLAM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked="">
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    paper
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    paper
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4_1">
+        
+          
+          <label class="md-nav__link" for="__nav_4_1" id="__nav_4_1_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3DGS
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    3DGS
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../3DGS/3DGS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3D Gaussian Splatting for Real-Time Radiance Field Rendering
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../3DGS/4D-Gaussian-Splatting-SLAM/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4D Gaussian Splatting SLAM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4_2">
+        
+          
+          <label class="md-nav__link" for="__nav_4_2" id="__nav_4_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DLWM
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    DLWM
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../DLWM/DLWM/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DLWM：Dual Latent World Models enable Holistic Gaussian-centric Pre-training in Autonomous Driving
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../DLWM/GaussianFormer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GaussianFormer: Scence as Gaussians for Vision-Based 3D Semantic Occupancy Prediction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../DLWM/%E6%96%B0%E5%BB%BA%20Markdown%20File/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3D-Camera-Ray-Embedding
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../DLWM/stage1%E9%A2%84%E8%AE%AD%E7%BB%83%E6%96%B9%E6%A1%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    stage1预训练方案
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../DLWM/stage1%E8%AE%AD%E7%BB%83%E6%80%BB%E7%BB%93/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    stage1训练总结
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../DLWM/stage2%E8%AE%AD%E7%BB%83%E6%80%BB%E7%BB%93/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    stage2训练总结
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../DLWM/%E6%99%BA%E9%A9%BE%E7%AB%AF%E5%88%B0%E7%AB%AF%E6%A8%A1%E5%9E%8B%E9%A2%84%E8%AE%AD%E7%BB%83%E6%96%B9%E6%A1%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    智驾端到端模型预训练方案
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4_2_8">
+        
+          
+          <label class="md-nav__link" for="__nav_4_2_8" id="__nav_4_2_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    code
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_2_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_2_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    code
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../DLWM/code/dlwm_loss/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    dlwm_loss
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../DLWM/code/lt_dataset/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    gaussian_perception/dataset/lt_dataset.py
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../DLWM/code/render_head/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Render head
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../DLWM/code/semantic_depth_rasterizer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    semantic_depth_rasterizer.py
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4_3">
+        
+          
+          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FAST-LIO2
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    FAST-LIO2
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../FAST-LIO2/%E4%BB%A3%E7%A0%81/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FAST-LIO2框架源码学习
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../FAST-LIO2/%E8%AE%BA%E6%96%87%E7%B2%BE%E8%AF%BB/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FAST-LIO2: Fast Direct LiDAR-inertial Odometry
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4_4">
+        
+          
+          <label class="md-nav__link" for="__nav_4_4" id="__nav_4_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FAST-LIVO2
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    FAST-LIVO2
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../FAST-LIVO2/%E6%96%87%E7%8C%AE%E7%B2%BE%E8%AF%BB/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FAST-LIVO2：Fast, Direct LiDAR-Inertial-Visual Odometry
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../FAST-LIVO2/%E6%94%B9%E8%BF%9B%E8%AF%95%E9%AA%8C/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    改进试验
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4_5">
+        
+          
+          <label class="md-nav__link" for="__nav_4_5" id="__nav_4_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    BEVFusion
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    BEVFusion
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../BEVFusion/BEVFusion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    BEVFusion: Multi-task Multi-Sensor Fusion with Unified Bird’s-Eye View Representation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../BEVFusion/map_pretrain_flowchart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Map Pretrain 完整训练链路 Mermaid 流程图
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../BEVFusion/map_pretrain_pipeline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Map Pretrain (RoadBEVPretrain) 完整训练链路文档
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../BEVFusion/GAUSSIAN_LOSS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GAUSSIAN LOSS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../BEVFusion/%E5%A4%8D%E7%9B%98/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    复盘
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4_6">
+        
+          
+          <label class="md-nav__link" for="__nav_4_6" id="__nav_4_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    BEVCalib
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    BEVCalib
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../BEVCalib/BEVCalib/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    BEVCalib: Lidar-Camera Calibration via Geometry-Guided Bird’s-Eye View Representations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4_7">
+        
+          
+          <label class="md-nav__link" for="__nav_4_7" id="__nav_4_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    BEVFormer
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    BEVFormer
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../BEVFormer/BEVFormer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    BEVFormer: Learning Bird’s-Eye-View Representation from Multi-Camera Images via Spatiotemporal Transformers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4_8">
+        
+          
+          <label class="md-nav__link" for="__nav_4_8" id="__nav_4_8_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    BEVWorld
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    BEVWorld
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../BEVWorld/BEVWorld/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    BEVWorld: A Multimodal World Simulator for Autonomous Driving via Scene-Level BEV Latents
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_9" checked="">
+        
+          
+          <label class="md-nav__link" for="__nav_4_9" id="__nav_4_9_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Occ
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_9_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Occ
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../OccFormer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OccFormer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../OccWorld/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OccWorld: Learning a 3D Occupancy World Model for Autonomous Driving
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SurroundOcc: Multi-Camera 3D Occupancy Prediction for Autonomous Driving
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SurroundOcc: Multi-Camera 3D Occupancy Prediction for Autonomous Driving
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#abstract" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Abstract
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1introduction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.Introduction
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2related-work" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.Related Work
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3approach" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.Approach
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3.Approach">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31problem-formulation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1Problem Formulation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32overview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2Overview
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-2d-3d-spatial-attention" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 2D-3D Spatial Attention
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34multi-scale-occupancy-prediction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.4Multi-scale Occupancy Prediction
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4dense-occupancy-ground-truth" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.Dense Occupancy Ground Truth
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4.Dense Occupancy Ground Truth">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-multi-frame-point-cloud-sitiching" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 Multi-frame Point Cloud Sitiching
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-densifying-with-poisson-reconstruction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 Densifying with Poisson Reconstruction
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-semantic-labeling-with-nn-algorithm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 Semantic Labeling with NN Algorithm
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#surroundocc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        一、先理解 SurroundOcc 的整体架构
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3d-volume-queries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        二、第一步：如何构建 3D Volume Queries？
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="二、第一步：如何构建 3D Volume Queries？">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-3d-query" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 每个 3D Query 对应一个三维体素
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-query" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 如何确定每个 Query 的三维空间坐标？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-3d-queries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 实际上有多少个 3D Queries？
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3d-query" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        三、第二步：3D Query 如何投影到多个相机的二维特征图？
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="三、第二步：3D Query 如何投影到多个相机的二维特征图？">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-3d-2d" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 从 3D 体素坐标到 2D 像素坐标
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 投影后的点可能落在相机视野之外
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-fpn" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 从原始像素坐标映射到 FPN 特征图
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#deformable-attention" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        四、第三步：使用 Deformable Attention 从图像中主动采样特征
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="四、第三步：使用 Deformable Attention 从图像中主动采样特征">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-deformable-attention" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 为什么还需要 Deformable Attention？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-query" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 每个 Query 如何预测采样偏移？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 一个可交互的采样过程示意
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#44" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4 每个采样点的注意力权重如何计算？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#45-2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.5 论文公式（2）到底表达了什么？
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        五、第四步：如何融合不同相机采样得到的特征？
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="五、第四步：如何融合不同相机采样得到的特征？">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51-3d-query" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 为什么采用 3D Query 可以实现跨相机信息融合？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 遮挡问题如何处理？
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cross-attention-3d-query" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        六、第五步：一次 Cross-Attention 后，如何更新 3D Query？需要多轮迭代吗？
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="六、第五步：一次 Cross-Attention 后，如何更新 3D Query？需要多轮迭代吗？">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61-transformer-layer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.1 单个 Transformer Layer 的完整流程
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62-3d-convolution" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.2 为什么还需要 3D Convolution？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#63" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.3 多轮迭代时，参考点会不会移动？
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        七、一个关键疑问：没有显式深度预测，怎么知道图像特征属于哪个体素？
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="七、一个关键疑问：没有显式深度预测，怎么知道图像特征属于哪个体素？">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#71-query" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.1 多个不同深度的 Query 可能采样相同的像素特征
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#72-surroundocc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.2 SurroundOcc 如何学习深度和占据信息？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#73-lss" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.3 与 LSS 的区别是什么？
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#multi-scale-3d-volume" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        八、第六步：Multi-scale 3D Volume 如何构建和融合？
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="八、第六步：Multi-scale 3D Volume 如何构建和融合？">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#81-2d-3d-feature-extraction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.1 三个不同尺度的 2D-3D Feature Extraction
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#25252" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        25×25×2
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#50504" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        50×50×4
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1001008" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        100×100×8
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#20020016" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        200×200×16
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#82-3d-deconvolution" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.2 如何进行 3D Deconvolution 上采样？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#83-occupancy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.3 为什么每个尺度都要预测 Occupancy？
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2d-3d-spatial-attention" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        九、将整个 2D-3D Spatial Attention 用伪代码串起来
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bevformeroccnet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        十、最后再和 BEVFormer、OccNet 对比一下
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        十一、如何判断自己真正理解了这套机制？
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../GaussianWorld/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GaussianWorld: Gaussian World Model for Streaming 3D Occupancy Prediction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4_10">
+        
+          
+          <label class="md-nav__link" for="__nav_4_10" id="__nav_4_10_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UniAD
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    UniAD
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../UniAD/UniAD/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Planning-oriented Autonomous Driving
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4_11">
+        
+          
+          <label class="md-nav__link" for="__nav_4_11" id="__nav_4_11_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    streamPETR
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    streamPETR
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../streamPETR/streamPETR/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Exploring Object-Centric Temporal Modeling for Efficient Multi-View 3D Object Detection
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4_12">
+        
+          
+          <label class="md-nav__link" for="__nav_4_12" id="__nav_4_12_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MV2DFusion
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_12">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    MV2DFusion
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../MV2DFusion/MV2DFusion%E5%8E%9F%E7%90%86/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MV2DFusion原理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4_13">
+        
+          
+          <label class="md-nav__link" for="__nav_4_13" id="__nav_4_13_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DETR
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_13">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    DETR
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../DETR/DETR/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DEFORMABLE DETR: DEFORMABLE TRANSFORMERS FOR END-TO-END OBJECT DETECTION
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4_14">
+        
+          
+          <label class="md-nav__link" for="__nav_4_14" id="__nav_4_14_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DINOv3
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_14">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    DINOv3
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../DINOv3/DINOv3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DINOv3
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../DINOv3/DINOv3%E7%AE%97%E6%B3%95%E8%AF%A6%E8%A7%A3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DINOv3（Self-Distillation with no labels）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../DINOv3/DINOv3%E8%AE%AD%E7%BB%83%E8%BF%87%E7%A8%8B%E6%80%BB%E7%BB%93/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    一、完整训练流水线
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../DINOv3/%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    常见问题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4_15">
+        
+          
+          <label class="md-nav__link" for="__nav_4_15" id="__nav_4_15_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DepthAnything3
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_15">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    DepthAnything3
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../DepthAnything3/DA3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Depth Anything 3: Recovering the Visual Space from Any Views
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4_16">
+        
+          
+          <label class="md-nav__link" for="__nav_4_16" id="__nav_4_16_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    D4RT
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_16_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_16">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    D4RT
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../D4RT/D4RT/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Efficiently Reconstructing Dynamic Scenes One D4RT at a Time
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4_17">
+        
+          
+          <label class="md-nav__link" for="__nav_4_17" id="__nav_4_17_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Uni3R
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_17_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_17">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Uni3R
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Uni3R/Uni3R/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Uni3R: Unified 3D Reconstruction and Semantic Understanding via Generalizable Gaussian Splatting from Unposed Multi-View Images
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4_18">
+        
+          
+          <label class="md-nav__link" for="__nav_4_18" id="__nav_4_18_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Diffusion-Policy
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_18_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_18">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Diffusion-Policy
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Diffusion-Policy/%E6%96%B0%E5%BB%BA%20Markdown%20File/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Diffusion-Policy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4_19">
+        
+          
+          <label class="md-nav__link" for="__nav_4_19" id="__nav_4_19_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    point_yolo
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_19_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_19">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    point_yolo
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../point_yolo/point_yolo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Point yolo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4_20">
+        
+          
+          <label class="md-nav__link" for="__nav_4_20" id="__nav_4_20_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    VGGT
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_20_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_20">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    VGGT
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../VGGT/VGGT/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    VGGT：Visual Geometry Grounder Transformer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../VGGT/VGGT_omega/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    VGGT-\(\Omega\)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4_21">
+        
+          
+          <label class="md-nav__link" for="__nav_4_21" id="__nav_4_21_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    VINS-Mono
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_21_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_21">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    VINS-Mono
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../VINS-Mono/VINS-Mono/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    VINS-Mono: A Robust and Versatile Monocular Visual-Inertial State Estimato
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4_22">
+        
+          
+          <label class="md-nav__link" for="__nav_4_22" id="__nav_4_22_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ORB-SLAM
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_22_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_22">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    ORB-SLAM
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ORB-SLAM/ORB-SLAM/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ORB-SLAM：视觉里程计的核心演进与全流程解析
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4_23">
+        
+          
+          <label class="md-nav__link" for="__nav_4_23" id="__nav_4_23_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DVLC
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_23_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_23">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    DVLC
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../DVLC/DVLC/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    General, Single-shot, Target-less, and Automatic LiDAR-Camera Extrinsic Calibration Toolbox
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4_24">
+        
+          
+          <label class="md-nav__link" for="__nav_4_24" id="__nav_4_24_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DVGT
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_24_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_24">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    DVGT
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../DVGT/DVGT2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DVGT-2: Vision-Geometry-Action Model for Autonomous Driving at Scale
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5">
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SLAM面经
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    SLAM面经
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../SLAM%E9%9D%A2%E7%BB%8F/SLAM%E9%9D%A2%E7%BB%8F1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SLAM 面试常见问题总结
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../SLAM%E9%9D%A2%E7%BB%8F/%E8%A7%86%E8%A7%89SLAM/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    视觉SLAM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../SLAM%E9%9D%A2%E7%BB%8F/SLAM%E5%A6%82%E4%BD%95%E5%A4%84%E7%90%86%E5%8A%A8%E6%80%81%E7%89%A9%E4%BD%93/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SLAM如何处理动态物体
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5_4">
+        
+          
+          <label class="md-nav__link" for="__nav_5_4" id="__nav_5_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    C++
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    C++
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../SLAM%E9%9D%A2%E7%BB%8F/C%2B%2B/C%2B%2B%E9%9D%A2%E7%BB%8F1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    C++面经1
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6">
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    自动驾驶面经
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    自动驾驶面经
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E8%87%AA%E5%8A%A8%E9%A9%BE%E9%A9%B6%E9%9D%A2%E7%BB%8F/BEV%E5%9F%BA%E7%A1%80/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    BEV感知
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7">
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    其他
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    其他
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E5%85%B6%E4%BB%96/%E7%9F%A9%E9%98%B5%E5%88%86%E8%A7%A3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    矩阵分解
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E5%85%B6%E4%BB%96/%E7%9F%A9%E9%98%B5%E7%9B%B8%E4%BC%BC%E5%8F%98%E6%8D%A2%E7%9A%84%E6%84%8F%E4%B9%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    矩阵相似变换的意义
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E5%85%B6%E4%BB%96/%E5%9B%9B%E5%85%83%E6%95%B0%E7%90%83%E9%9D%A2%E7%BA%BF%E6%80%A7%E6%8F%92%E5%80%BCslerp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Spherical Linear Interpolation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E5%85%B6%E4%BB%96/%E5%9B%9B%E5%85%83%E6%95%B0%E8%BD%AC%E6%97%8B%E8%BD%AC%E7%9F%A9%E9%98%B5%E6%8E%A8%E5%AF%BC/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    四元数到旋转矩阵的推导
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E5%85%B6%E4%BB%96/Cholesky%E5%88%86%E8%A7%A3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cholesky 分解
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E5%85%B6%E4%BB%96/cvparallel_for_%E5%B9%B6%E8%A1%8C/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OpenCV的cv::parallel_for_并行介绍
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E5%85%B6%E4%BB%96/Lidar_cam_calibration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lidar和Camera外参标定算法研究
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E5%85%B6%E4%BB%96/Deformable-Attention/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deformable Attention
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E5%85%B6%E4%BB%96/BN%E5%92%8CLN/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Batch Norm和Layer Norm
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E5%85%B6%E4%BB%96/volatile%E5%85%B3%E9%94%AE%E5%AD%97/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    volatile关键字
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E5%85%B6%E4%BB%96/%E5%8D%95%E4%BE%8B/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    单例模式（Singleton Pattern）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E5%85%B6%E4%BB%96/%E7%82%B9%E4%BA%91%E6%8F%8F%E8%BF%B0%E7%AC%A6/Scan-Context/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scan Context
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7_13">
+        
+          
+          <label class="md-nav__link" for="__nav_7_13" id="__nav_7_13_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    生成算法
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_13">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    生成算法
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E5%85%B6%E4%BB%96/%E7%94%9F%E6%88%90%E7%AE%97%E6%B3%95/DDPM/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DDPM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../%E5%85%B6%E4%BB%96/%E7%94%9F%E6%88%90%E7%AE%97%E6%B3%95/VAE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    VAE（Variational Auto-Encoder）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#abstract" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Abstract
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1introduction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.Introduction
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2related-work" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.Related Work
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3approach" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.Approach
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3.Approach">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31problem-formulation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1Problem Formulation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32overview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2Overview
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-2d-3d-spatial-attention" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 2D-3D Spatial Attention
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34multi-scale-occupancy-prediction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.4Multi-scale Occupancy Prediction
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4dense-occupancy-ground-truth" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.Dense Occupancy Ground Truth
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4.Dense Occupancy Ground Truth">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-multi-frame-point-cloud-sitiching" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 Multi-frame Point Cloud Sitiching
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-densifying-with-poisson-reconstruction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 Densifying with Poisson Reconstruction
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-semantic-labeling-with-nn-algorithm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 Semantic Labeling with NN Algorithm
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#surroundocc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        一、先理解 SurroundOcc 的整体架构
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3d-volume-queries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        二、第一步：如何构建 3D Volume Queries？
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="二、第一步：如何构建 3D Volume Queries？">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-3d-query" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 每个 3D Query 对应一个三维体素
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-query" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 如何确定每个 Query 的三维空间坐标？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-3d-queries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 实际上有多少个 3D Queries？
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3d-query" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        三、第二步：3D Query 如何投影到多个相机的二维特征图？
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="三、第二步：3D Query 如何投影到多个相机的二维特征图？">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-3d-2d" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 从 3D 体素坐标到 2D 像素坐标
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 投影后的点可能落在相机视野之外
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-fpn" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 从原始像素坐标映射到 FPN 特征图
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#deformable-attention" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        四、第三步：使用 Deformable Attention 从图像中主动采样特征
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="四、第三步：使用 Deformable Attention 从图像中主动采样特征">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-deformable-attention" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 为什么还需要 Deformable Attention？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-query" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 每个 Query 如何预测采样偏移？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 一个可交互的采样过程示意
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#44" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4 每个采样点的注意力权重如何计算？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#45-2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.5 论文公式（2）到底表达了什么？
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        五、第四步：如何融合不同相机采样得到的特征？
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="五、第四步：如何融合不同相机采样得到的特征？">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51-3d-query" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 为什么采用 3D Query 可以实现跨相机信息融合？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 遮挡问题如何处理？
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cross-attention-3d-query" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        六、第五步：一次 Cross-Attention 后，如何更新 3D Query？需要多轮迭代吗？
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="六、第五步：一次 Cross-Attention 后，如何更新 3D Query？需要多轮迭代吗？">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61-transformer-layer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.1 单个 Transformer Layer 的完整流程
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62-3d-convolution" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.2 为什么还需要 3D Convolution？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#63" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.3 多轮迭代时，参考点会不会移动？
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        七、一个关键疑问：没有显式深度预测，怎么知道图像特征属于哪个体素？
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="七、一个关键疑问：没有显式深度预测，怎么知道图像特征属于哪个体素？">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#71-query" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.1 多个不同深度的 Query 可能采样相同的像素特征
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#72-surroundocc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.2 SurroundOcc 如何学习深度和占据信息？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#73-lss" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.3 与 LSS 的区别是什么？
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#multi-scale-3d-volume" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        八、第六步：Multi-scale 3D Volume 如何构建和融合？
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="八、第六步：Multi-scale 3D Volume 如何构建和融合？">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#81-2d-3d-feature-extraction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.1 三个不同尺度的 2D-3D Feature Extraction
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#25252" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        25×25×2
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#50504" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        50×50×4
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#1001008" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        100×100×8
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#20020016" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        200×200×16
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#82-3d-deconvolution" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.2 如何进行 3D Deconvolution 上采样？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#83-occupancy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.3 为什么每个尺度都要预测 Occupancy？
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2d-3d-spatial-attention" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        九、将整个 2D-3D Spatial Attention 用伪代码串起来
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bevformeroccnet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        十、最后再和 BEVFormer、OccNet 对比一下
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        十一、如何判断自己真正理解了这套机制？
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+  
+                  
+
+
+  
+  
+
+
+<h1 id="surroundocc-multi-camera-3d-occupancy-prediction-for-autonomous-driving">SurroundOcc: Multi-Camera 3D Occupancy Prediction for Autonomous Driving<a class="headerlink" href="#surroundocc-multi-camera-3d-occupancy-prediction-for-autonomous-driving" title="Permanent link">¶</a></h1>
+<h2 id="abstract">Abstract<a class="headerlink" href="#abstract" title="Permanent link">¶</a></h2>
+<p>三维场景理解在基于视觉的自动驾驶中起着至关重要的作用。尽管大多数现有方法专注于三维目标检测，但它们难以描述具有任意形状和无限类别的真实世界物体。为了实现对三维场景更全面的感知，本文提出了一种 SurroundOcc 方法，利用多相机图像预测三维占用情况。我们首先提取每幅图像的多尺度特征，并采用空间 2D-3D 注意力机制将其提升到三维体素空间。然后通过 3D 卷积逐步上采样体素特征，并在多个层次施加监督。为了获得密集的占用预测结果，我们设计了一个无需昂贵占用标注即可生成密集占用真值的流程。具体而言，我们分别融合动态物体和静态场景的多帧 LiDAR 扫描数据，随后采用泊松重建（Poisson Reconstruction）填充空洞，并将网格体素化以获得密集的占用标签。在 nuScenes 和 SemanticKITTI 数据集上的大量实验验证了我们方法的优越性。代码和数据集详见 <a href="https://github.com/weiyithu/SurroundOcc">https://github.com/weiyithu/SurroundOcc</a></p>
+<p><a class="glightbox" data-type="image" data-width="100%" data-height="auto" href="https://fastly.jsdelivr.net/gh/Gongzihang6/Pictures@main/Medias/20260630114951726.png" data-desc-position="bottom"><img alt="image-20260630114951514" src="https://fastly.jsdelivr.net/gh/Gongzihang6/Pictures@main/Medias/20260630114951726.png"></a></p>
+<h2 id="1introduction">1.Introduction<a class="headerlink" href="#1introduction" title="Permanent link">¶</a></h2>
+<p>理解周围场景的三维几何结构是自动驾驶系统中的基本步骤。尽管 LiDAR 能够直接获取此类几何信息，但其存在传感器成本高以及扫描点稀疏的问题，限制了其进一步应用。近年来，以视觉为中心的自动驾驶技术因其前景广阔而受到广泛关注。采用多摄像头视角作为输入的方法，在包括深度估计 [18, 57]、3D 目标检测 [29, 28, 35, 33, 21] 和语义地图构建 [65, 20, 1] 在内的多种 3D 感知任务中已展现出具有竞争力的性能。</p>
+<p>尽管多相机 3D 目标检测在基于视觉的 3D 感知中扮演着重要角色 [29, 28, 33, 21]，但其容易受到长尾问题的影响，难以识别现实世界中所有类别的物体。作为 3D 检测的补充，重建周围 3D 场景能更有效地支持下游感知任务。近期工作 [18, 57] 通过融合多视角信息来预测周围深度图。然而，深度图仅预测每条光路中的最近占据点，无法恢复 3D 场景中被遮挡的部分。与基于深度的方法不同，另一趋势 [8, 22] 是直接预测场景的 3D 占据情况。该方法通过为 3D 空间中的每个体素分配占据概率来描述 3D 场景。我们主张将 3D 占据作为多相机场景重建的良好 3D 表示形式，其天然保证了多相机几何一致性，并能够恢复被遮挡区域。此外，它还易于拓展至其他 3D 下游任务，如 3D 语义分割 [68, 72, 16]。作为开创性工作之一，MonoScene [8] 利用单目图像推断密集的 3D 体素化语义场景。然而，仅通过跨相机后处理简单融合多相机结果会导致性能低下 [29]。TPVFormer [22] 使用稀疏 LiDAR 点作为监督信号，导致占据预测结果稀疏。</p>
+<p>为解决此问题，我们提出了一 SurroundOcc 方法，旨在通过多相机图像输入预测密集且准确的 3D 占据情况。我们首先使用 2D 主干网络从每张图像中提取多尺度特征图。随后，通过 2D-3D 空间注意力机制将多相机图像信息提升至 3D 体素特征空间，而非 BEV 特征。接着，采用 3D 卷积网络逐步上采样低分辨率的体素特征，并将其与高分辨率特征融合，以获得细粒度的 3D 表示。在每一层级，我们使用衰减加权损失对网络进行监督。为了获得密集预测结果，需要密集的占据标签。然而，主流多相机数据集 nuScenes [7] 仅提供稀疏的 LiDAR 点云。为避免昂贵的占据标注，我们设计了一种仅利用现有 3D 检测与 3D 语义分割标签即可生成密集占据真值的流水线。具体而言，我们首先分别融合动态物体与静态场景的多帧点云。然后，利用 Poisson Reconstruction [24] 算法进一步填补空洞。最后，通过最近邻（NN）插值与体素化处理获得密集的 3D 占据标签。</p>
+<p>在密集占据真值的指导下，我们训练模型，并在 nuScenes [7] 数据集上将其与其它最先进方法进行比较。定量结果与可视化分析均证明了我们方法的有效性。此外，我们还在 SemanticKITTI 数据集 [2] 上进一步开展实验。尽管我们的方法并非为单目场景设计，但在单目 3D 语义场景补全基准测试中仍达到了最先进水平。</p>
+<h2 id="2related-work">2.Related Work<a class="headerlink" href="#2related-work" title="Permanent link">¶</a></h2>
+<p>基于体素的场景表示：如何有效表示三维场景是自动驾驶感知的核心问题。基于体素的场景表示将三维空间离散化为体素，并通过向量特征描述每个体素。该表示方法已推动了众多在激光雷达分割 [32, 51, 12, 61, 60] 与三维场景补全 [8, 45, 10, 26, 58, ?, ?] 任务上的方法取得成功。针对三维占用预测任务，我们也倡导使用体素表示，因其更适合建模三维场景的占用场。MonoScene [8] 是首个仅利用 RGB 输入重建室外场景的工作。TPVFormer [22] 进一步将其推广至多相机三维语义占用预测。然而，由于缺乏密集监督，其预测结果较为稀疏。相比之下，我们设计了一套流水线以生成用于训练的密集占用真值，从而使我们的占用预测结果更加密集。</p>
+<p>3D 场景重建：3D 重建 [41, 48, 47, 40, 70, 17, 5, 37, 49, 6] 是计算机视觉中一个传统但重要的课题。一种方法是通过深度估计，即为图像中的每个像素预测一个深度值。早期的方法需要完整的深度标注来监督深度估计模型 [15, 25, 66]，而后续研究则聚焦于自监督深度估计，因其无需大量人工标注 [70, 17, 5, 67, 62, 56, 69, 43, 9]。最近，SurroundDepth [57] 进一步引入了周围视图之间的交互，以捕捉更多的空间相关性。与深度估计不同，3D 场景重建方法 [23, 37, 49, 6, 8] 直接重建场景的全面且精确的 3D 几何结构。SurfaceNet [23] 利用 3D 卷积网络，从两幅图像的 RGB 颜色重建 3D 表面占据情况。Atlas [37] 进一步将其扩展至多视角设置，并利用学习到的特征预测占据情况。NeuralRecon [49] 和 TransformerFusion [6] 以在线方式融合来自不同视角的学习图像特征，实现更准确的 3D 重建。然而，大多数这些 3D 场景重建方法专为室内场景设计，与室外环境中多摄像头设置存在差异。</p>
+<p>基于视觉的 3D 感知：由于缺乏直接的几何输入，基于视觉的 3D 环视感知方法需依赖语义线索推断 3D 场景几何结构。基于深度的方法显式地预测图像输入的深度图，以提取场景的 3D 几何信息，再进行感知 [54, 36, 44, 39, 28, 35, 30, 42, 21, 65]。<strong>广泛采用的流程是预测类别化的深度分布，并利用其将语义特征投影至 3D 空间 [42]。其他方法则隐式学习 3D 特征，不生成显式的深度图 [53, 29, 55, 34, 52, 63]。例如，BEVFormer [29] 通过交叉注意力从 2D 图像特征逐步优化 BEV 网格特征。</strong> 尽管大多数现有工作采用 BEV 表示来描述场景，我们提出采用体素占据表示重建 3D 场景，该表示能够提供更为精细且全面的场景建模。</p>
+<h2 id="3approach">3.Approach<a class="headerlink" href="#3approach" title="Permanent link">¶</a></h2>
+<h3 id="31problem-formulation">3.1Problem Formulation<a class="headerlink" href="#31problem-formulation" title="Permanent link">¶</a></h3>
+<p>在本工作中，我们旨在利用多摄像头图像 <span class="arithmatex">\(I = \{I^1, I^2, \cdots I^N\}\)</span> 预测周围场景的 3D 占据情况。形式上，3D 占据预测表示为：</p>
+<div class="arithmatex">\[
+ V = G(I^1, I^2, \cdots I^N)
+\]</div>
+<p>其中 <span class="arithmatex">\(G\)</span> 为神经网络，<span class="arithmatex">\(V \in \mathbb{R}^{H \times W \times Z}\)</span> 为 3D 占据张量。<span class="arithmatex">\(V\)</span> 的取值范围在 0 到 1 之间，表示网格的占据概率。将 <span class="arithmatex">\(V\)</span> 提升为一个 <span class="arithmatex">\((L, H, W, Z)\)</span> 的张量，可得到 3D 语义占据结果，其中 <span class="arithmatex">\(L\)</span> 为类别数，类别 0 表示非占据网格。</p>
+<p>3D 占据是多相机 3D 场景重建的良好表示。首先，由于 3D 占据是在 3D 空间中预测的，理论上它满足多相机一致性。其次，网络可以根据周围语义信息预测被遮挡区域，而这是深度估计中无法实现的。第三，3D 占据易于扩展到其他下游任务，例如 3D 语义分割和场景流估计。</p>
+<h3 id="32overview">3.2Overview<a class="headerlink" href="#32overview" title="Permanent link">¶</a></h3>
+<p>图2展示了我们方法的流程。给定一组周围多视角相机图像，我们首先使用骨干网络（例如ResNet-101 [19]）提取<span class="arithmatex">\(N\)</span>个相机和<span class="arithmatex">\(M\)</span>个层级的多尺度特征<span class="arithmatex">\(X = \{\{X_i^j\}_{i=1}^N\}_{j=1}^M\)</span>。在每个层级上，我们使用Transformer通过空间交叉注意力融合多相机特征。2D-3D空间注意力层的输出是3D体素特征而非BEV特征。然后利用3D卷积网络对多尺度体素特征进行上采样并融合。每个层级的占据预测都由生成的密集占据真值进行监督，并采用衰减的损失权重。</p>
+<p><a class="glightbox" data-type="image" data-width="100%" data-height="auto" href="https://fastly.jsdelivr.net/gh/Gongzihang6/Pictures@main/Medias/20260630110849323.png" data-desc-position="bottom"><img alt="image-20260630110849159" src="https://fastly.jsdelivr.net/gh/Gongzihang6/Pictures@main/Medias/20260630110849323.png"></a></p>
+<h3 id="33-2d-3d-spatial-attention">3.3 2D-3D Spatial Attention<a class="headerlink" href="#33-2d-3d-spatial-attention" title="Permanent link">¶</a></h3>
+<p>许多3D场景重建方法[8, 37]通过将2D特征根据已知的位姿反投影回3D体素空间，从而将多视角2D特征融合到3D空间中。网格特征通过简单平均该网格内所有2D特征计算得到。然而，这类方法假设不同视角对3D体素的贡献是相等的， 但这并不总是成立，尤其是在某些视角被遮挡或模糊时。</p>
+<p><a class="glightbox" data-type="image" data-width="100%" data-height="auto" href="https://fastly.jsdelivr.net/gh/Gongzihang6/Pictures@main/Medias/20260630115146756.png" data-desc-position="bottom"><img alt="image-20260630115146606" src="https://fastly.jsdelivr.net/gh/Gongzihang6/Pictures@main/Medias/20260630115146756.png"></a></p>
+<p>为了解决这一问题，我们利用跨视图注意力机制来融合多相机特征。我们将3D参考点投影到2D视图，并使用可变形注意力（deformable attention）[71, 29]对点进行查询并聚合信息。如图3所示，与传统的2D BEV查询不同，我们构建了3D体素查询以进一步保留3D空间信息。具体而言，3D体素查询定义为 <span class="arithmatex">\(Q \in \mathbb{R}^{C \times H \times W \times Z}\)</span>。对于每个查询，我们根据给定的内参和外参将其对应的3D点投影到2D视图中。我们仅使用那些被3D参考点投射到的视图，然后在这些投影的2D位置周围采样2D特征。跨视图注意力层的输出 <span class="arithmatex">\(F \in \mathbb{R}^{C \times H \times W \times Z}\)</span> 是根据可变形注意力机制对采样特征进行加权求和的结果：</p>
+<div class="arithmatex">\[
+\mathrm{DeformAttn}(q, p, x) = \sum_{i=1}^{N_{\mathrm{head}}} \mathcal{W}_i \sum_{j=1}^{N_{\mathrm{key}}} \mathcal{A}_{ij} \cdot \mathcal{W}'_i x(p + \Delta p_{ij}) \\
+F^p = \frac{1}{|\mathcal{V}_{\mathrm{hit}}|} \sum_{i \in \mathcal{V}_{\mathrm{hit}}} \mathrm{DeformAttn}(Q^p, \mathcal{P}(q^p, i), X_i)
+\]</div>
+<p>其中 <span class="arithmatex">\(F^p\)</span> 和 <span class="arithmatex">\(Q^p\)</span> 表示输出特征和 3D 体积查询的第 <span class="arithmatex">\(p\)</span> 个元素。<span class="arithmatex">\(q^p\)</span> 是查询对应的 3D 位置，<span class="arithmatex">\(\mathcal{P}\)</span> 是 3D 到 2D 的投影函数。<span class="arithmatex">\(\mathcal{V}_{\text{hit}}\)</span> 表示 3D 查询点的命中视图。<span class="arithmatex">\(\mathcal{W}_i\)</span> 和 <span class="arithmatex">\(\mathcal{W}'_i\)</span> 是可学习权重，<span class="arithmatex">\(\mathcal{A}_{ij} \in [0, 1]\)</span> 是通过查询（query）与键（key）的点积计算得到的注意力权重。<span class="arithmatex">\(x(p + \Delta p_{ij})\)</span> 是位置 <span class="arithmatex">\(p + \Delta p_{ij}\)</span> 处的 2D 特征。 我们没有采用计算代价高昂的3D自注意力机制，而是使用3D卷积来实现相邻3D体素之间的特征交互。</p>
+<h3 id="34multi-scale-occupancy-prediction">3.4Multi-scale Occupancy Prediction<a class="headerlink" href="#34multi-scale-occupancy-prediction" title="Permanent link">¶</a></h3>
+<p>我们进一步将2D-3D空间注意力扩展为多尺度形式。不同于3D检测任务，3D场景重建需要更多的低层特征以帮助网络学习细粒度细节。为解决这一问题，我们设计了一种2D-3D U-Net架构。具体而言，给定多尺度2D特征 <span class="arithmatex">\(\{X_i^j\}_{i=1}^N\}_{j=1}^M\)</span>，我们采用不同数量的2D-3D空间注意力层来提取多尺度3D体素特征 <span class="arithmatex">\(\{F_j \in \mathbb{R}^{C_j \times H_j \times W_j \times Z_j}\}_{j=1}^M\)</span>。然后，我们使用3D反卷积层对第 <span class="arithmatex">\(j-1\)</span> 层的3D体素特征 <span class="arithmatex">\(Y_{j-1}\)</span> 进行上采样，并将其与 <span class="arithmatex">\(F_j\)</span> 融合：</p>
+<div class="arithmatex">\[
+Y_j = F_j + \text{Deconv}(Y_{j-1})
+\]</div>
+<p>对于每个层级，网络输出具有不同分辨率的占据预测结果 <span class="arithmatex">\(V_j \in \mathbb{R}^{C_j \times H_j \times W_j \times Z_j}\)</span>。为了获得强健的高层和低层 3D 特征，网络在每一尺度上均进行监督。具体而言，我们采用文献 [8] 中引入的交叉熵损失和场景类别亲和性损失作为监督信号。对于 3D 语义占据预测，我们使用多类交叉熵损失；而对于 3D 场景重建，则将其改为二类形式。由于高分辨率预测更为重要，我们对第 <span class="arithmatex">\(j\)</span> 个层级的监督采用衰减的损失权重 <span class="arithmatex">\(\alpha_j = \frac{1}{2^j}\)</span>。</p>
+<h2 id="4dense-occupancy-ground-truth">4.Dense Occupancy Ground Truth<a class="headerlink" href="#4dense-occupancy-ground-truth" title="Permanent link">¶</a></h2>
+<p>在我们的实验中，我们发现仅由稀疏LiDAR点监督的网络无法预测足够稠密的占用情况。因此，生成稠密的占用标签是必要的。然而，正如SemanticKITTI [2] 中所提到的，标注具有数百万个体素的3D场景的稠密占用需要复杂的流程和大量的人工努力。为此，我们设计了一条生成稠密占用真值的流水线，该方法利用现有的3D检测和3D语义分割标签，无需额外的人工标注，如图4所示。一种直观的方法是将多帧LiDAR点序列直接变换到统一坐标系下，然后将拼接后的稠密点云体素化为体素网格。然而，这种简单直接的方法仅适用于完全静态的场景，并忽略了运动物体。此外，多帧点云本身并不足够稠密，仍然存在许多空洞，这将导致错误的占用标签。为了解决这些问题，我们提出分别对动态物体和静态场景的多帧LiDAR点进行拼接。此外，我们采用Poisson重建 [24] 来填充空洞，并将得到的网格体素化以获得稠密的体积极占用。由于LiDAR扫描的是表面点，我们的方法也生成表面占用。</p>
+<h3 id="41-multi-frame-point-cloud-sitiching">4.1 Multi-frame Point Cloud Sitiching<a class="headerlink" href="#41-multi-frame-point-cloud-sitiching" title="Permanent link">¶</a></h3>
+<p>我们提出了一种双分支流程，分别对静态场景和动态物体进行拼接，并在体素化之前将它们融合为一个完整的场景。具体而言，对于每一帧，我们首先根据3D边界框标签从LiDAR点云中裁剪出运动物体，从而获得静态场景和运动物体的3D点云。遍历场景中的所有帧后，我们分别将收集到的静态场景片段和运动物体片段整合成集合。为了融合多帧片段，我们随后通过已知的标定矩阵和自车姿态将它们的坐标变换至世界坐标系下。我们将转换后的静态场景片段和动态物体片段分别表示为 <span class="arithmatex">\(P_{ss} = \{P_{ss}^1, P_{ss}^2, \cdot\cdot\cdot P_{ss}^n\}\)</span> 和 <span class="arithmatex">\(P_{os} = \{P_{os}^1, P_{os}^2, \cdot\cdot\cdot P_{os}^m\}\)</span> ，其中 <span class="arithmatex">\(n\)</span> 和 <span class="arithmatex">\(m\)</span> 分别是序列中的帧数和物体数量 。<span style="color:#d59bf6;">需要注意的是，可以通过边界框索引来识别不同帧中的同一物体 。</span>因此，我们可以将整个静态场景表示为 <span class="arithmatex">\(P_s = [P_{ss}^1, P_{ss}^2, \cdot\cdot\cdot P_{ss}^n]\)</span>，而将物体表示为 <span class="arithmatex">\(P_o = [P_{os}^1, P_{os}^2, \cdot\cdot\cdot P_{os}^m]\)</span>，其中 <span class="arithmatex">\([\cdot]\)</span> 是拼接（concatenation）操作符 。最后，根据物体的位置和当前帧的自车位姿（ego-pose），可以通过合并静态场景和物体来获得当前帧的 3D 点云：<span class="arithmatex">\(P = [T_s(P_s), T_o(P_o)]\)</span>，其中 <span class="arithmatex">\(T_s\)</span> 和 <span class="arithmatex">\(T_o\)</span> 分别是静态场景和动态物体从世界坐标系到当前帧坐标系的变换矩阵 。通过这种方式，当前帧的占据标签利用了序列中所有帧的 LiDAR 点云数据 。</p>
+<h3 id="42-densifying-with-poisson-reconstruction">4.2 Densifying with Poisson Reconstruction<a class="headerlink" href="#42-densifying-with-poisson-reconstruction" title="Permanent link">¶</a></h3>
+<p>虽然点云<span class="arithmatex">\(P\)</span>的密度远大于单帧LiDAR，但仍存在许多间隙，且点分布不均匀，这是由于LiDAR束的数量有限所致。为解决这一问题，我们首先根据局部邻域内的空间分布计算法向量，然后通过泊松曲面重建（Poisson Surface Reconstruction）[24]将<span class="arithmatex">\(P\)</span>重构为三角网格<span class="arithmatex">\(M\)</span>，其输入为带有法向量的点云，输出为三角网格（见图4）。所获得的网格<span class="arithmatex">\(M = \{V, E\}\)</span>通过均匀分布的顶点<span class="arithmatex">\(V\)</span>填补了点云中的空洞，从而可进一步将网格转换为稠密体素<span class="arithmatex">\(V_d\)</span>。</p>
+<p><a class="glightbox" data-type="image" data-width="100%" data-height="auto" href="https://fastly.jsdelivr.net/gh/Gongzihang6/Pictures@main/Medias/20260630162811453.png" data-desc-position="bottom"><img alt="image-20260630162810833" src="https://fastly.jsdelivr.net/gh/Gongzihang6/Pictures@main/Medias/20260630162811453.png"></a></p>
+<h3 id="43-semantic-labeling-with-nn-algorithm">4.3 Semantic Labeling with NN Algorithm<a class="headerlink" href="#43-semantic-labeling-with-nn-algorithm" title="Permanent link">¶</a></h3>
+<p>在获得稠密体素 <span class="arithmatex">\(V_d\)</span> 的占据状态后，我们的目标是为每个体素分配语义标签，因为位置重建只能应用于三维空间，而不能直接用于语义空间。为此，我们提出利用最近邻（Nearest Neighbors, NN）算法为每个体素搜索最近的语义标签。具体而言，我们首先将带有语义信息的点云 <span class="arithmatex">\(P\)</span> 体素化为体素 <span class="arithmatex">\(V_s\)</span>，由于受限于LiDAR射线的数量，<span class="arithmatex">\(V_s\)</span> 比 <span class="arithmatex">\(V_d\)</span> 更稀疏。然后，对于 <span class="arithmatex">\(V_d\)</span> 中的每一个被占据的体素，我们使用NN算法在 <span class="arithmatex">\(V_s\)</span> 中搜索最近的体素，并将其语义标签赋予该体素。需要注意的是，此过程可通过GPU上的并行计算进行加速。因此，<span class="arithmatex">\(V_d\)</span> 中所有被占据的体素均可从 <span class="arithmatex">\(V_s\)</span> 中获取其语义标签。</p>
+<p>图5展示了单帧LiDAR点云、稀疏占用标签与密集占用标签之间的详细可视化对比。我们观察到，我们的密集体素能够提供更加真实、语义边界更清晰的占用标签。</p>
+<p>我们认为，将稀疏语义标签传播到密集标签并非易事，因为这是一个病态问题。所提出的多帧点云拼接方法能够聚合多帧语义信息，并为最近邻（NN）提供足够密集的参考点。然而，我们发现最近邻方法对原始LiDAR语义标签中的标注噪声较为敏感，这将在未来的工作中加以解决。</p>
+<hr>
+<p>SurroundOcc（ICCV 2023）提出的 2D-3D Spatial Attention（二维到三维空间注意力），可以理解为将 BEVFormer 中的 Spatial Cross-Attention 从二维 BEV 网格扩展到了完整的三维体素网格，并在此基础上加入了 3D 卷积和多尺度特征融合。</p>
+<p>它的核心思想是：在三维空间中预先建立大量具有固定空间位置的 Volume Query，将每个 Query 对应的三维参考点投影到不同相机的二维特征图上，通过 Deformable Attention 主动采样图像特征，再利用这些特征更新对应的 3D Query，最终构建整个三维空间的体素特征。</p>
+<p>我结合论文第 3.2～3.4 节、图 2～3，以及作者开源的实际实现代码来解释。特别需要关注以下几个问题：</p>
+<ol>
+<li>三维 Volume Query 如何初始化？每个 Query 对应什么空间位置？</li>
+<li>一个 3D Query 如何找到不同相机中对应的二维图像位置？</li>
+<li>Deformable Attention 如何确定采样位置、计算注意力权重，以及聚合图像特征？</li>
+<li>多个相机的特征如何融合？对于遮挡、视野重叠如何处理？</li>
+<li>经过一次 Cross-Attention 后，3D Query 为什么就能包含合理的三维场景信息？是否需要多轮迭代？</li>
+<li>为什么还需要 3D 卷积、多尺度上采样和 Occupancy Head？</li>
+</ol>
+<h2 id="surroundocc">一、先理解 SurroundOcc 的整体架构<a class="headerlink" href="#surroundocc" title="Permanent link">¶</a></h2>
+<p>论文第 3 页 Figure 2 展示了完整流程。</p>
+<p>6 路相机图像</p>
+<p>Backbone + FPN</p>
+<p>2D-3D Spatial Attention</p>
+<p>3D Volume Query → 3D-2D 投影 → 可变形采样 → 多相机特征融合 → Query 更新</p>
+<p>多尺度 3D Volume Features</p>
+<p>3D Conv + 3D Deconv + Skip Connection</p>
+<p>3D Occupancy Prediction</p>
+<p>200 × 200 × 16 体素，每个体素预测语义类别或空闲状态</p>
+<p>整个网络可以划分为三个主要阶段。</p>
+<p>第一阶段：二维特征提取。 使用 ResNet101-DCN 和 FPN，从六路相机图像中分别提取多尺度二维特征。</p>
+<p>第二阶段：2D-3D 特征提升。 在三维空间中建立 Volume Queries，通过三维参考点投影和 Deformable Cross-Attention，从多个相机的二维特征中提取信息，构建不同分辨率的 3D Volume Features。</p>
+<p>第三阶段：三维特征融合与预测。 使用 3D 卷积构建相邻体素之间的空间关联，通过 3D Deconvolution 将低分辨率体素特征逐步上采样，并融合更高分辨率的体素特征，最后预测每个体素的 Occupancy 类别。</p>
+<p>论文的 nuScenes 实验中，预测范围为：</p>
+<div class="arithmatex">\[ x,y\in[-50,50]\text{ m},\quad z\in[-5,3]\text{ m} \]</div>
+<p>最终体素分辨率为 <span class="arithmatex">\(200\times200\times16\)</span>，每个体素边长 <span class="arithmatex">\(0.5\)</span> m。换句话说，模型最终需要预测 640,000 个体素的占据状态。</p>
+<p>接下来重点解释最核心的第二阶段。</p>
+<h2 id="3d-volume-queries">二、第一步：如何构建 3D Volume Queries？<a class="headerlink" href="#3d-volume-queries" title="Permanent link">¶</a></h2>
+<p>这是整个方法最重要的起点。</p>
+<h3 id="21-3d-query">2.1 每个 3D Query 对应一个三维体素<a class="headerlink" href="#21-3d-query" title="Permanent link">¶</a></h3>
+<p>回顾 BEVFormer：它首先在 BEV 平面建立 <span class="arithmatex">\(H\times W\)</span> 个可学习的 BEV Query，每个 Query 对应一个二维 BEV 网格。</p>
+<p>SurroundOcc 将这个过程推广到三维：</p>
+<div class="arithmatex">\[ Q\in\mathbb R^{H\times W\times Z\times C} \]</div>
+<p>其中：</p>
+<ul>
+<li><span class="arithmatex">\(H,W,Z\)</span>：三维体素网格的空间分辨率。</li>
+<li><span class="arithmatex">\(C\)</span>：每个体素的特征维度。</li>
+<li><span class="arithmatex">\(Q_{i,j,k}\in\mathbb R^C\)</span>：位于第 <span class="arithmatex">\((i,j,k)\)</span> 个体素的特征向量。</li>
+</ul>
+<p>论文第 3.3 节明确提出了这样的 3D Volume Query 表示。</p>
+<p>可以将空间理解为一个规则的立方体网格，每个小方块都有一个特征向量。</p>
+<p>概念示意：每个三维体素都有独立的特征 Query，蓝色体素的中心就是对应的三维参考点。示意图不代表论文中的实际网格数量。</p>
+<p>这里有两个需要区分的概念：</p>
+<p>（1）Volume Query：可学习的特征向量。</p>
+<p>例如，对于一个 256 维 Query：</p>
+<div class="arithmatex">\[ Q_{i,j,k}=[q_1,q_2,\ldots,q_{256}] \]</div>
+<p>这个向量在训练开始时通过参数初始化产生，经过训练后，学会如何从二维图像中提取与该空间位置相关的信息。</p>
+<p>它与 BEVFormer 使用的 <code>nn.Embedding</code> 思路类似。作者的开源代码中明确使用：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>self.volume_embedding.append(    nn.Embedding(        volume_h * volume_w * volume_z,        embed_dims    ))
+</code></pre></div>
+<p>这意味着每个体素都有独立的可学习 Embedding。</p>
+<p>GitHub</p>
+<p>（2）3D Reference Point：具有固定空间坐标的参考点。</p>
+<p>每个 Query 对应一个确定的三维位置，通常取体素中心。</p>
+<p>例如，一个体素对应的物理坐标为：</p>
+<div class="arithmatex">\[ \mathbf p_{i,j,k}=(x_{i,j,k},y_{i,j,k},z_{i,j,k}) \]</div>
+<p>这个位置用于投影到相机图像中。</p>
+<p>在 SurroundOcc 的具体实现中，Query 的特征向量会随着 Transformer 更新，但它对应的三维体素中心是固定的。</p>
+<p>这一点尤其重要，因为它决定了 SurroundOcc 的空间采样方式。</p>
+<h3 id="22-query">2.2 如何确定每个 Query 的三维空间坐标？<a class="headerlink" href="#22-query" title="Permanent link">¶</a></h3>
+<p>假设感知空间的范围是：</p>
+<div class="arithmatex">\[ [x_{\min},x_{\max}]\times[y_{\min},y_{\max}] \times[z_{\min},z_{\max}] \]</div>
+<p>体素分辨率为 <span class="arithmatex">\(W\times H\times Z\)</span>，那么单个体素的实际尺寸为：</p>
+<div class="arithmatex">\[ \Delta x=\frac{x_{\max}-x_{\min}}{W} \]</div>
+<div class="arithmatex">\[ \Delta y=\frac{y_{\max}-y_{\min}}{H},\qquad \Delta z=\frac{z_{\max}-z_{\min}}{Z} \]</div>
+<p>因此，第 <span class="arithmatex">\((i,j,k)\)</span> 个体素的中心坐标为：</p>
+<div class="arithmatex">\[ \boxed{ \mathbf p_{i,j,k}= \begin{bmatrix} x_{\min}+(i+\frac12)\Delta x\\ y_{\min}+(j+\frac12)\Delta y\\ z_{\min}+(k+\frac12)\Delta z \end{bmatrix} } \]</div>
+<p>对应的归一化坐标为：</p>
+<div class="arithmatex">\[ \mathbf r_{i,j,k}= \left( \frac{i+0.5}{W}, \frac{j+0.5}{H}, \frac{k+0.5}{Z} \right) \]</div>
+<p>这里假定 <span class="arithmatex">\(i,j,k\)</span> 分别对应 <span class="arithmatex">\(x,y,z\)</span> 轴。</p>
+<p>作者的 <code>OccEncoder.get_reference_points()</code> 正是通过各轴体素中心坐标生成归一化的 3D Reference Points，并将其展平，随后用于全部 Query 的空间投影。</p>
+<p>GitHub</p>
+<p>举个具体例子。 假设当前三维体素特征的分辨率为 <span class="arithmatex">\(25\times25\times2\)</span>，整个空间范围是 <span class="arithmatex">\(100\text{ m}\times100\text{ m}\times8\text{ m}\)</span>。</p>
+<p>这时每个体素尺寸是 <span class="arithmatex">\(4\times4\times4\)</span> m。</p>
+<p>索引为 <span class="arithmatex">\((15,12,1)\)</span> 的体素，其参考点为：</p>
+<div class="arithmatex">\[ \mathbf p_{15,12,1}=(12,0,1)\text{ m} \]</div>
+<p>对应的 Volume Query 就会通过这个三维坐标，在多个相机中寻找相关的图像特征。</p>
+<p>注意，体素坐标由几何规则确定，初始化 Query 时无须知道该位置有没有物体。即使是空地、建筑物内部或者相机无法直接观测的区域，也可以建立相应的 Query。</p>
+<h3 id="23-3d-queries">2.3 实际上有多少个 3D Queries？<a class="headerlink" href="#23-3d-queries" title="Permanent link">¶</a></h3>
+<p>这是查看开源代码后可以进一步明确的细节。</p>
+<p>作者的 nuScenes 配置中，建立了三个分辨率不同的 Volume Query Grid：</p>
+<table>
+<thead>
+<tr>
+<th>三维 Query 网格</th>
+<th>Query 数量</th>
+<th>特征维度</th>
+<th>Transformer 层数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(25\times25\times2\)</span></td>
+<td>1,250</td>
+<td>512</td>
+<td>6</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(50\times50\times4\)</span></td>
+<td>10,000</td>
+<td>256</td>
+<td>3</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(100\times100\times8\)</span></td>
+<td>80,000</td>
+<td>128</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>这些是作者实际代码中的参数，而不仅是示意图上的配置。</p>
+<p>GitHub</p>
+<p>因此，SurroundOcc 实际有三套不同分辨率的可学习 3D Queries，它们分别从不同尺度的二维 FPN 特征中聚合信息。</p>
+<p>最后的 <span class="arithmatex">\(200\times200\times16\)</span> 分辨率，是通过 3D Decoder 进一步上采样得到的。这样就避免了直接在全部 640,000 个高分辨率体素上执行昂贵的 Cross-Attention。</p>
+<h2 id="3d-query">三、第二步：3D Query 如何投影到多个相机的二维特征图？<a class="headerlink" href="#3d-query" title="Permanent link">¶</a></h2>
+<p>这是 2D-3D Spatial Attention 中的几何基础。</p>
+<h3 id="31-3d-2d">3.1 从 3D 体素坐标到 2D 像素坐标<a class="headerlink" href="#31-3d-2d" title="Permanent link">¶</a></h3>
+<p>假设第 <span class="arithmatex">\(p\)</span> 个体素的三维参考点是：</p>
+<div class="arithmatex">\[ \mathbf p=(x,y,z)^T \]</div>
+<p>对于第 <span class="arithmatex">\(n\)</span> 个相机，我们已知：</p>
+<ul>
+<li>相机内参矩阵 <span class="arithmatex">\(K_n\)</span>。</li>
+<li>车体或 LiDAR 坐标系到相机坐标系的外参 <span class="arithmatex">\(R_n,t_n\)</span>。</li>
+</ul>
+<p>可以直接使用针孔相机投影公式：</p>
+<div class="arithmatex">\[ \lambda \begin{bmatrix} u\\v\\1 \end{bmatrix} = K_n \begin{bmatrix} R_n&amp;t_n \end{bmatrix} \begin{bmatrix} x\\y\\z\\1 \end{bmatrix} \]</div>
+<p>先将点从统一三维坐标系转换到相机坐标系：</p>
+<div class="arithmatex">\[ \mathbf p_c=R_n\mathbf p+t_n = (X_c,Y_c,Z_c)^T \]</div>
+<p>然后计算图像坐标：</p>
+<div class="arithmatex">\[ u=f_x\frac{X_c}{Z_c}+c_x \]</div>
+<div class="arithmatex">\[ v=f_y\frac{Y_c}{Z_c}+c_y \]</div>
+<p>这样，一个固定在三维空间中的 Query，就找到了它在第 <span class="arithmatex">\(n\)</span> 个相机上的投影位置 <span class="arithmatex">\((u_n,v_n)\)</span>。</p>
+<p>论文将投影函数表示为：</p>
+<div class="arithmatex">\[ P(\mathbf p,n) \]</div>
+<p>它代表将三维位置 <span class="arithmatex">\(\mathbf p\)</span> 投影到第 <span class="arithmatex">\(n\)</span> 个相机的二维图像中。</p>
+<p>作者的代码中使用 <code>lidar2img</code> 4×4 投影矩阵完成这一步，将齐次三维坐标转换为图像坐标，然后进行透视除法。</p>
+<p>GitHub</p>
+<h3 id="32">3.2 投影后的点可能落在相机视野之外<a class="headerlink" href="#32" title="Permanent link">¶</a></h3>
+<p>假设一个 Volume Query 对应的三维位置在车辆左前方。</p>
+<p>那么它可能同时被前视相机和左前视相机覆盖，但在后视相机中处于视野之外。</p>
+<p>SurroundOcc 会检查：</p>
+<div class="arithmatex">\[ Z_c&gt;0 \]</div>
+<p>以及：</p>
+<div class="arithmatex">\[ 0&lt;u&lt;W_{\text{img}},\qquad 0&lt;v&lt;H_{\text{img}} \]</div>
+<p>只有满足这些条件，才将该相机纳入这个 Query 的有效相机集合：</p>
+<div class="arithmatex">\[ \mathcal V_{\text{hit}}(p) \]</div>
+<p>例如：</p>
+<div class="arithmatex">\[ \mathcal V_{\text{hit}}(p) =\{\text{CAM\_FRONT},\text{CAM\_FRONT\_LEFT}\} \]</div>
+<p>那么这个 Query 就会从这两个相机中采样图像特征。</p>
+<p>这种有效相机筛选是通过相机标定与投影坐标完成的，在代码中对应 <code>volume_mask</code>。</p>
+<p>GitHub</p>
+<p>这里有一个容易忽略的细节：该 Mask 判断的是三维参考点是否落入相机的几何视野，并没有直接判断该点是否被前面的物体遮挡。 因此，落在视野内的体素仍然可能采样到遮挡物表面的图像特征。这个问题后面还会进一步解释。</p>
+<h3 id="33-fpn">3.3 从原始像素坐标映射到 FPN 特征图<a class="headerlink" href="#33-fpn" title="Permanent link">¶</a></h3>
+<p>假设相机输入分辨率为：</p>
+<div class="arithmatex">\[ 1600\times900 \]</div>
+<p>三维参考点投影到像素坐标：</p>
+<div class="arithmatex">\[ (u,v)=(800,450) \]</div>
+<p>相机特征图可能已经经过 8 倍下采样：</p>
+<div class="arithmatex">\[ H_f=112.5,\qquad W_f=200 \]</div>
+<p>实际网络通常需要经过 Padding，使特征图的形状为整数。</p>
+<p>可以先将图像坐标归一化：</p>
+<div class="arithmatex">\[ u_{\text{norm}}=\frac{u}{W_{\text{img}}}, \qquad v_{\text{norm}}=\frac{v}{H_{\text{img}}} \]</div>
+<p>在这个例子中：</p>
+<div class="arithmatex">\[ (u_{\text{norm}},v_{\text{norm}})=(0.5,0.5) \]</div>
+<p>这就使得投影位置可以适配不同尺度的二维特征图。</p>
+<p>需要注意，到这里为止，整个流程仅仅完成了几何投影，尚未真正将图像特征写入 3D Query。 下一步的 Deformable Attention 才是关键。</p>
+<h2 id="deformable-attention">四、第三步：使用 Deformable Attention 从图像中主动采样特征<a class="headerlink" href="#deformable-attention" title="Permanent link">¶</a></h2>
+<h3 id="41-deformable-attention">4.1 为什么还需要 Deformable Attention？<a class="headerlink" href="#41-deformable-attention" title="Permanent link">¶</a></h3>
+<p>假设已经知道三维点 <span class="arithmatex">\(\mathbf p\)</span> 在相机中的二维投影位置是：</p>
+<div class="arithmatex">\[ (u_0,v_0) \]</div>
+<p>最简单的方法是直接读取：</p>
+<div class="arithmatex">\[ f_p=X_n(u_0,v_0) \]</div>
+<p>其中 <span class="arithmatex">\(X_n\)</span> 是第 <span class="arithmatex">\(n\)</span> 个相机的二维特征图。</p>
+<p>但直接读取单个投影位置存在几个问题：</p>
+<ol>
+<li>相机外参存在误差，导致投影位置有所偏差。</li>
+<li>一个图像特征点具有有限的感受野，单个位置的信息可能不足以表达一个三维体素的语义。</li>
+<li>目标可能被遮挡，需要从附近的图像区域寻找补充信息。</li>
+<li>三维体素存在一定大小，中心点投影对应的图像位置未必包含最有代表性的特征。</li>
+</ol>
+<p>因此，SurroundOcc 沿用 Deformable DETR 和 BEVFormer 的思路：先通过几何投影确定参考位置，再由 Query 学习多个二维采样偏移，对局部图像特征进行加权聚合。</p>
+<h3 id="42-query">4.2 每个 Query 如何预测采样偏移？<a class="headerlink" href="#42-query" title="Permanent link">¶</a></h3>
+<p>设当前三维体素 Query 为：</p>
+<div class="arithmatex">\[ q_p\in\mathbb R^C \]</div>
+<p>其在某个相机中的二维参考位置为：</p>
+<div class="arithmatex">\[ \mathbf r_{p,n}=(u_{p,n},v_{p,n}) \]</div>
+<p>Deformable Attention 使用线性映射，从 Query 中预测采样偏移：</p>
+<div class="arithmatex">\[ \Delta\mathbf p_{p,h,k} = W_{\Delta,h,k}q_p+b_{\Delta,h,k} \]</div>
+<p>其中：</p>
+<ul>
+<li><span class="arithmatex">\(h\)</span>：Attention Head 的索引。</li>
+<li><span class="arithmatex">\(k\)</span>：该 Head 的采样点索引。</li>
+<li><span class="arithmatex">\(\Delta\mathbf p_{p,h,k}\in\mathbb R^2\)</span>：二维采样偏移。</li>
+<li><span class="arithmatex">\(W_{\Delta,h,k}\)</span>：可学习的偏移预测参数。</li>
+</ul>
+<p>因此，实际采样坐标为：</p>
+<div class="arithmatex">\[ \boxed{ \mathbf s_{p,n,h,k} = \mathbf r_{p,n} + \Delta\mathbf p_{p,h,k} } \]</div>
+<p>实现中还要根据特征图的宽高，对偏移量进行归一化。</p>
+<p>注意两种位置的来源：</p>
+<ul>
+<li>参考位置 <span class="arithmatex">\(\mathbf r_{p,n}\)</span>：由 3D 体素中心和相机标定确定。</li>
+<li>偏移量 <span class="arithmatex">\(\Delta\mathbf p_{p,h,k}\)</span>：由神经网络根据 Query 特征学习得到。</li>
+</ul>
+<p>这样既保留了三维投影的几何约束，又允许网络在投影位置附近自适应寻找更有用的特征。</p>
+<h3 id="43">4.3 一个可交互的采样过程示意<a class="headerlink" href="#43" title="Permanent link">¶</a></h3>
+<p>下面的图可以帮助理解，一个 3D Query 投影到二维图像后，多个采样点是如何围绕参考位置分布的。可以拖动参考点、调整偏移范围来观察采样位置的变化。</p>
+<p>几何投影参考点</p>
+<p>可变形采样点</p>
+<p>投影横坐标</p>
+<p>52%</p>
+<p>投影纵坐标</p>
+<p>47%</p>
+<p>采样偏移范围</p>
+<p>这是为了说明几何关系而构建的交互示意，采样偏移方向与权重均为示例。实际模型使用可学习参数为不同 Query、Attention Head 及迭代层预测偏移。</p>
+<p>例如，一个 Query 在某个相机中的投影位置是 <span class="arithmatex">\((100,50)\)</span>，假设学习到四个偏移：</p>
+<div class="arithmatex">\[ (-2,-1),\quad(1,-2),\quad(3,1),\quad(0,2) \]</div>
+<p>那么它实际采样的位置分别为：</p>
+<div class="arithmatex">\[ (98,49),\quad(101,48),\quad(103,51),\quad(100,52) \]</div>
+<p>这些采样位置可以通过双线性插值从二维特征图上读取特征，即使位置并非整数像素坐标也可以计算。</p>
+<h3 id="44">4.4 每个采样点的注意力权重如何计算？<a class="headerlink" href="#44" title="Permanent link">¶</a></h3>
+<p>确定采样坐标之后，还需要判断不同采样点的重要程度。</p>
+<p>在实际开源实现中，注意力权重同样由 Query 经过线性层产生：</p>
+<div class="arithmatex">\[ \mathbf a_p=W_a q_p+b_a \]</div>
+<p>之后通过 Softmax 进行归一化：</p>
+<div class="arithmatex">\[ A_{p,h,k} = \frac{\exp(a_{p,h,k})} {\sum_t\exp(a_{p,h,t})} \]</div>
+<p>对于某一个 Attention Head，它最终聚合的特征可以写为：</p>
+<div class="arithmatex">\[ \boxed{ f_{p,n,h} = \sum_{k=1}^{K} A_{p,h,k} W_h^V X_n(\mathbf s_{p,n,h,k}) } \]</div>
+<p>多个 Head 的结果再组合和投影：</p>
+<div class="arithmatex">\[ f_{p,n} = W^O\operatorname{Concat} (f_{p,n,1},\ldots,f_{p,n,H_a}) \]</div>
+<p>这里 <span class="arithmatex">\(H_a\)</span> 表示 Attention Head 数量，避免与三维网格高度混淆。</p>
+<p>这里有一个论文描述与实际代码之间的区别，值得特别注意： 论文公式（2）下方将 <span class="arithmatex">\(A_{ij}\)</span> 描述为由 Query 和 Key 点积计算得到的注意力权重，但作者发布的 <code>MSDeformableAttention3D</code> 代码采用 <code>nn.Linear(embed_dims, ...)</code> 从 Query 直接预测采样偏移和注意力权重，再执行 Softmax。这与标准 Deformable DETR 的实现方式一致。</p>
+<p>GitHub</p>
+<p>因此，如果你打算复现 SurroundOcc，应以实际代码中的 Query-to-Offset 和 Query-to-Attention-Weight 两条线性预测分支为准。</p>
+<h3 id="45-2">4.5 论文公式（2）到底表达了什么？<a class="headerlink" href="#45-2" title="Permanent link">¶</a></h3>
+<p>论文给出的核心公式是：</p>
+<div class="arithmatex">\[ \operatorname{DeformAttn}(q,p,x) = \sum_{h=1}^{N_{\mathrm{head}}} W_h \left[ \sum_{k=1}^{N_{\mathrm{key}}} A_{hk}W_h' x(p+\Delta p_{hk}) \right] \]</div>
+<p>我们可以把它拆解成：</p>
+<div class="arithmatex">\[ \underbrace{p+\Delta p_{hk}}_{\text{确定采样位置}} \quad\longrightarrow\quad \underbrace{x(p+\Delta p_{hk})}_{\text{读取二维特征}} \]</div>
+<div class="arithmatex">\[ \longrightarrow \underbrace{A_{hk}W'_h x(\cdot)}_{\text{加权特征}} \quad\longrightarrow\quad \underbrace{\sum_{h,k}W_h(\cdot)}_{\text{多头融合}} \]</div>
+<p>通过以上过程，一个原本只有可学习 Embedding 的 3D Query，就可以获得来自二维相机图像的语义和几何线索。</p>
+<p>这一过程的一个重要优势是计算复杂度：对于每个 Query，只需要访问有限个采样点，计算量主要与 Attention Head 数量和采样点数量相关，从而避免对整张图像特征图进行全局密集注意力计算。</p>
+<p>实际配置采用 8 个 Attention Heads；在细、中、粗三个尺度上，每个 Head 分别设置 2、4、8 个采样点。</p>
+<p>GitHub</p>
+<p>GitHub</p>
+<h2 id="_1">五、第四步：如何融合不同相机采样得到的特征？<a class="headerlink" href="#_1" title="Permanent link">¶</a></h2>
+<p>对于一个三维 Query，假设能够投影到 <span class="arithmatex">\(N_{\text{hit}}\)</span> 个相机中。</p>
+<p>每个有效相机都会独立执行一次 Deformable Attention，得到：</p>
+<div class="arithmatex">\[ f_p^{(1)},f_p^{(2)},\ldots,f_p^{(N_{\text{hit}})} \]</div>
+<p>论文公式（2）的第二部分是：</p>
+<div class="arithmatex">\[ \boxed{ F_p= \frac{1}{|\mathcal V_{\mathrm{hit}}|} \sum_{n\in\mathcal V_{\mathrm{hit}}} \operatorname{DeformAttn} \left( Q_p, P(\mathbf p,n), X_n \right) } \]</div>
+<p>各符号的含义如下：</p>
+<table>
+<thead>
+<tr>
+<th>符号</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(Q_p\)</span></td>
+<td>第 <span class="arithmatex">\(p\)</span> 个三维体素的 Query</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\mathbf p\)</span></td>
+<td>该 Query 对应的三维空间坐标</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(P(\mathbf p,n)\)</span></td>
+<td>三维点在第 <span class="arithmatex">\(n\)</span> 个相机中的投影位置</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(X_n\)</span></td>
+<td>第 <span class="arithmatex">\(n\)</span> 个相机的二维图像特征</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\mathcal V_{\mathrm{hit}}\)</span></td>
+<td>参考点落入视野的相机集合</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(F_p\)</span></td>
+<td>多相机特征融合后的三维体素特征</td>
+</tr>
+</tbody>
+</table>
+<p>因此，多相机融合采取“每个相机独立进行可变形注意力采样，再对有效相机的输出进行聚合”的方式。</p>
+<p>这里也有一个细节：开源实现中，<code>SpatialCrossAttention</code> 将每个有效相机采样得到的特征累加，再除以有效相机数，最后使用 <code>output_proj</code> 做线性映射并进行残差更新。也就是说，跨相机的最终组合采用平均操作；可学习的注意力主要发生在各个相机内部的采样点之间。</p>
+<p>GitHub</p>
+<h3 id="51-3d-query">5.1 为什么采用 3D Query 可以实现跨相机信息融合？<a class="headerlink" href="#51-3d-query" title="Permanent link">¶</a></h3>
+<p>考虑一辆汽车同时出现在前视相机和左前视相机的重叠视野中。</p>
+<p>假设三维空间中有一个体素：</p>
+<div class="arithmatex">\[ \mathbf p=(12,3,0.5) \]</div>
+<p>它投影到前视相机：</p>
+<div class="arithmatex">\[ (u_1,v_1) \]</div>
+<p>也投影到左前视相机：</p>
+<div class="arithmatex">\[ (u_2,v_2) \]</div>
+<p>尽管这两个相机中的图像坐标不同，但它们对应同一个三维体素，因此经过两个相机采样得到的特征，最终会共同更新：</p>
+<div class="arithmatex">\[ Q_{12,3,0.5} \]</div>
+<p>这里的下标表示物理位置，用于理解，实际 Query 由离散体素索引标识。</p>
+<p>这就是 SurroundOcc 实现多相机空间融合的基础：以统一的三维体素空间作为特征聚合坐标系，让不同视角对同一个物理空间位置提供信息。</p>
+<h3 id="52">5.2 遮挡问题如何处理？<a class="headerlink" href="#52" title="Permanent link">¶</a></h3>
+<p>这一点需要从几何机制和网络学习能力两个层面理解。</p>
+<p>假设某个 Query 位于一辆汽车的后方，被汽车挡住。其三维参考点虽然位于相机的视锥内，但投影得到的像素可能是汽车表面。</p>
+<p>在这种情况下，Deformable Attention 仍会采样该像素附近的特征，而这些特征直接提供的是遮挡物的信息。</p>
+<p>SurroundOcc 主要依靠以下机制进行推断：</p>
+<ul>
+<li>可学习的 Query 保留与空间位置有关的特征先验。</li>
+<li>Deformable Attention 可以从投影位置附近选择多个特征。</li>
+<li>多相机重叠视野可能提供其他观察角度。</li>
+<li>3D 卷积能够将相邻体素的结构信息传播到当前体素。</li>
+<li>Dense Occupancy GT 监督网络学习物体的几何连续性与场景结构。</li>
+</ul>
+<p>例如，车辆后部缺失时，网络可能通过前部、侧面、相邻体素的特征以及训练过程中形成的车辆形状先验，预测后部的占据状态。</p>
+<p>但需要进一步认识到：视野筛选仅执行几何有效性判断，SurroundOcc 没有在上述注意力模块中显式进行基于深度的遮挡排序或可见性推理。因此，其补全效果依赖训练数据和学习到的上下文先验。</p>
+<h2 id="cross-attention-3d-query">六、第五步：一次 Cross-Attention 后，如何更新 3D Query？需要多轮迭代吗？<a class="headerlink" href="#cross-attention-3d-query" title="Permanent link">¶</a></h2>
+<p>这是理解 SurroundOcc 的另一个关键问题。你之前研究 BEVFormer 和 Sparse4D 时，也涉及过类似问题：为什么一个初始化 Query 可以通过有限次数的特征采样形成有意义的场景表征？</p>
+<p>SurroundOcc 采用了多轮 Cross-Attention + FFN + 3D Convolution 的方式来逐步更新三维体素特征。</p>
+<h3 id="61-transformer-layer">6.1 单个 Transformer Layer 的完整流程<a class="headerlink" href="#61-transformer-layer" title="Permanent link">¶</a></h3>
+<p>论文 Figure 2 的模块内部包含：</p>
+<p>当前 3D Volume Queries <span class="arithmatex">\(Q^{(t)}\)</span></p>
+<p>Spatial Cross-Attention</p>
+<p>从多相机二维特征图采样并融合</p>
+<p>Residual + LayerNorm</p>
+<p>FFN + Residual + LayerNorm</p>
+<p>3D Convolution × 2</p>
+<p>通过局部三维卷积交换邻居体素信息</p>
+<p>Residual → 更新后的 <span class="arithmatex">\(Q^{(t+1)}\)</span></p>
+<p>实际代码中，每层的 <code>operation_order</code> 为：</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>('cross_attn', 'norm', 'ffn', 'norm', 'conv')
+</code></pre></div>
+<p>其中 <code>conv</code> 包含两个 3×3×3 的 3D Convolution，每个卷积后还包含 GroupNorm 和 ReLU，并使用残差连接。</p>
+<p>GitHub</p>
+<p>GitHub</p>
+<p>假设当前 Query 为 <span class="arithmatex">\(Q_p^{(t)}\)</span>，Cross-Attention 得到的图像特征为 <span class="arithmatex">\(F_p^{(t)}\)</span>，那么可以概括为：</p>
+<div class="arithmatex">\[ \widetilde Q_p^{(t)} = \operatorname{LN} \left( Q_p^{(t)}+W_OF_p^{(t)} \right) \]</div>
+<div class="arithmatex">\[ \widehat Q_p^{(t)} = \operatorname{LN} \left( \widetilde Q_p^{(t)} + \operatorname{FFN}(\widetilde Q_p^{(t)}) \right) \]</div>
+<p>然后将所有 Query 重新排列成三维特征网格，执行 3D 卷积：</p>
+<div class="arithmatex">\[ Q^{(t+1)} = \widehat Q^{(t)} + \operatorname{Conv3D} \left(\widehat Q^{(t)}\right) \]</div>
+<p>这些是便于理解的简化表达，实际实现的最后一项由两个 3D Conv-GN-ReLU 模块组成。</p>
+<h3 id="62-3d-convolution">6.2 为什么还需要 3D Convolution？<a class="headerlink" href="#62-3d-convolution" title="Permanent link">¶</a></h3>
+<p>仅进行 Cross-Attention 时，每个体素主要依靠自己投影到相机中的位置来获取图像特征。</p>
+<p>但是，三维场景中的占据状态具有很强的局部结构相关性。</p>
+<p>例如，假设三个相邻体素分别位于：</p>
+<div class="arithmatex">\[ p_1=(10,0,0),\quad p_2=(10,0,0.5),\quad p_3=(10,0,1) \]</div>
+<p>它们可能属于同一辆汽车，或者同一根杆状物体。</p>
+<p>如果完全独立地预测三个体素，可能出现：</p>
+<ul>
+<li><span class="arithmatex">\(p_1\)</span> 预测为汽车。</li>
+<li><span class="arithmatex">\(p_2\)</span> 预测为空。</li>
+<li><span class="arithmatex">\(p_3\)</span> 又预测为汽车。</li>
+</ul>
+<p>三维结构就可能出现不合理的断裂。</p>
+<p>3D 卷积可以通过周围体素的特征进行信息交换，使模型学习物体表面的连续性、不同高度的空间结构以及上下文关联。</p>
+<p>对于一个 3×3×3 卷积核，当前体素可以聚合自身和最多 26 个邻近体素的特征：</p>
+<div class="arithmatex">\[ F'_{i,j,k} = \sum_{a=-1}^{1} \sum_{b=-1}^{1} \sum_{c=-1}^{1} W_{a,b,c} F_{i+a,j+b,k+c} \]</div>
+<p>这里省略了特征通道维度的求和。</p>
+<p>随着多个 Transformer Layer 堆叠，三维体素特征的有效感受野不断扩大。</p>
+<p>因此，SurroundOcc 结合了两类互补操作：</p>
+<ul>
+<li>Cross-Attention： 将二维图像中的观测信息注入三维体素。</li>
+<li>3D Convolution： 通过局部空间关系完善三维体素表征。</li>
+</ul>
+<h3 id="63">6.3 多轮迭代时，参考点会不会移动？<a class="headerlink" href="#63" title="Permanent link">¶</a></h3>
+<p>在 SurroundOcc 中，3D Query 对应的体素中心保持固定；Query 特征和采样偏移可以逐轮变化。</p>
+<p>假设体素中心为：</p>
+<div class="arithmatex">\[ \mathbf p=(10,5,1) \]</div>
+<p>投影到相机中：</p>
+<div class="arithmatex">\[ P(\mathbf p,n)=(u,v) \]</div>
+<p>第一次迭代：</p>
+<div class="arithmatex">\[ \Delta p^{(1)} = W_{\Delta}^{(1)}Q^{(0)} \]</div>
+<div class="arithmatex">\[ Q^{(1)} = \operatorname{Layer}^{(1)} (Q^{(0)},X) \]</div>
+<p>第二次迭代：</p>
+<div class="arithmatex">\[ \Delta p^{(2)} = W_{\Delta}^{(2)}Q^{(1)} \]</div>
+<div class="arithmatex">\[ Q^{(2)} = \operatorname{Layer}^{(2)} (Q^{(1)},X) \]</div>
+<p>由于 <span class="arithmatex">\(Q^{(0)}\)</span> 和 <span class="arithmatex">\(Q^{(1)}\)</span> 的特征不同，且不同层有独立的可学习参数，因此两次预测出来的采样偏移和注意力权重通常也会不同。</p>
+<p>你可以把它理解为：</p>
+<p>第一次先通过几何位置从图像中获得初步特征，之后结合这些特征和周围三维体素的信息，逐轮改进后续的图像采样与特征表示。</p>
+<p>这里与 Sparse4D 有一个重要差异：</p>
+<table>
+<thead>
+<tr>
+<th>对比维度</th>
+<th>SurroundOcc</th>
+<th>Sparse4D</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Query 对应对象</td>
+<td>固定三维体素</td>
+<td>场景中的目标实例</td>
+</tr>
+<tr>
+<td>Query 数量</td>
+<td>由 3D 网格分辨率决定</td>
+<td>相对稀疏的实例 Query</td>
+</tr>
+<tr>
+<td>空间位置</td>
+<td>体素中心固定</td>
+<td>目标 Anchor 可以被修正</td>
+</tr>
+<tr>
+<td>图像采样</td>
+<td>3D 中心投影 + 可学习二维偏移</td>
+<td>基于当前实例 Anchor 的采样</td>
+</tr>
+<tr>
+<td>多轮更新</td>
+<td>体素特征逐轮更新</td>
+<td>实例特征及目标状态迭代 Refinement</td>
+</tr>
+<tr>
+<td>输出</td>
+<td>Dense 3D Occupancy</td>
+<td>3D Detection 等实例级预测</td>
+</tr>
+</tbody>
+</table>
+<p>SurroundOcc 的几何参考点保持固定，但不同层可以改变采样范围和注意力分布。Sparse4D 则可以进一步迭代修正目标的空间 Anchor。</p>
+<h2 id="_2">七、一个关键疑问：没有显式深度预测，怎么知道图像特征属于哪个体素？<a class="headerlink" href="#_2" title="Permanent link">¶</a></h2>
+<p>这也是理解整个 2D-3D Lifting 机制的难点。</p>
+<p>假设一个二维像素为：</p>
+<div class="arithmatex">\[ (u,v) \]</div>
+<p>根据相机内参，可以得到该像素对应的三维射线：</p>
+<div class="arithmatex">\[ \mathbf P(\lambda) = \lambda K^{-1} \begin{bmatrix} u\\v\\1 \end{bmatrix} \]</div>
+<p>其中 <span class="arithmatex">\(\lambda&gt;0\)</span> 为深度参数。为方便表达，这里省略了从相机到车体坐标系的外参变换。</p>
+<p>因此，一个像素实际上对应无数个潜在三维位置：</p>
+<div class="arithmatex">\[ \mathbf P(5),\quad\mathbf P(10),\quad\mathbf P(20),\ldots \]</div>
+<p>它们具有不同的深度，却都可能投影到同一个二维像素。</p>
+<p>那么，对于这些位于同一射线上的体素，SurroundOcc 如何区分它们？</p>
+<h3 id="71-query">7.1 多个不同深度的 Query 可能采样相同的像素特征<a class="headerlink" href="#71-query" title="Permanent link">¶</a></h3>
+<p>假设有三个三维体素：</p>
+<div class="arithmatex">\[ p_1=(5,0,0),\quad p_2=(10,0,0),\quad p_3=(20,0,0) \]</div>
+<p>为了便于讨论，假设它们都位于一个朝向 <span class="arithmatex">\(+x\)</span> 方向的相机主光轴上。</p>
+<p>那么它们可能都投影到图像中心：</p>
+<div class="arithmatex">\[ P(p_1)=P(p_2)=P(p_3)=(c_x,c_y) \]</div>
+<p>这意味着，它们采样的二维特征可能非常相似。</p>
+<p>因此，仅从某个像素的二维特征出发，无法直接唯一确定对应的三维深度。</p>
+<h3 id="72-surroundocc">7.2 SurroundOcc 如何学习深度和占据信息？<a class="headerlink" href="#72-surroundocc" title="Permanent link">¶</a></h3>
+<p>虽然这些 Query 可能采样到相似的图像位置，但它们仍然具有几个差异：</p>
+<p>第一：每个体素的可学习 Query 不同。</p>
+<p>三个体素具有独立的 Embedding：</p>
+<div class="arithmatex">\[ Q_1^{(0)},Q_2^{(0)},Q_3^{(0)} \]</div>
+<p>因此，即使采样相同的二维图像特征，也可以产生不同的采样偏移、权重和后续特征表示。</p>
+<p>第二：多相机几何关系能够提供额外约束。</p>
+<p>同一物理位置在其他相机中的投影可能不同，不同体素能够利用多视角信息形成区分。</p>
+<p>第三：3D Convolution 建模周围体素的空间关系。</p>
+<p>例如，当前体素是否可能属于汽车，可以结合其周围体素的语义与几何结构进行推断。</p>
+<p>第四：密集 Occupancy GT 提供训练监督。</p>
+<p>最终网络需要对不同位置的体素分别预测：</p>
+<div class="arithmatex">\[ \hat y(p_1),\quad\hat y(p_2),\quad\hat y(p_3) \]</div>
+<p>如果只有 <span class="arithmatex">\(p_2\)</span> 属于车辆表面，训练标签便会要求模型学习相应的空间差异。</p>
+<p>通过反向传播，Occupancy Loss 会更新 Volume Embedding、注意力参数、3D 卷积参数和二维图像特征提取网络。</p>
+<p>于是模型逐渐学习图像外观、空间位置、上下文和三维占据状态之间的统计关系。</p>
+<h3 id="73-lss">7.3 与 LSS 的区别是什么？<a class="headerlink" href="#73-lss" title="Permanent link">¶</a></h3>
+<p>这两种 Lifting 思路很有代表性。</p>
+<p>LSS（Lift-Splat-Shoot） 首先对每个图像像素预测深度概率分布：</p>
+<div class="arithmatex">\[ P(d\mid u,v) \]</div>
+<p>然后通过：</p>
+<div class="arithmatex">\[ F_{3D}(u,v,d) = P(d\mid u,v)\cdot F_{2D}(u,v) \]</div>
+<p>将二维图像特征分配到不同深度位置，并进一步聚合到 BEV。</p>
+<p>SurroundOcc 则从已经建立的三维体素 Query 出发，主动投影到图像空间寻找特征：</p>
+<div class="arithmatex">\[ F_{3D}(p) = \operatorname{CrossAttention} \left( Q_p,F_{2D},P(p) \right) \]</div>
+<p>可以概括为：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>LSS</th>
+<th>SurroundOcc</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>主要方向</td>
+<td>从二维像素向三维空间展开</td>
+<td>从三维体素向二维图像主动查询</td>
+</tr>
+<tr>
+<td>深度信息</td>
+<td>显式深度分布</td>
+<td>通过特征学习隐式推断</td>
+</tr>
+<tr>
+<td>空间位置</td>
+<td>像素射线和深度 Bin</td>
+<td>固定的三维体素中心</td>
+</tr>
+<tr>
+<td>特征聚合</td>
+<td>深度概率加权、空间投影聚合</td>
+<td>Deformable Cross-Attention</td>
+</tr>
+<tr>
+<td>输出空间</td>
+<td>经典 LSS 主要生成 BEV</td>
+<td>直接生成 3D Volume</td>
+</tr>
+</tbody>
+</table>
+<p>这里最重要的认识是：</p>
+<p>SurroundOcc 的 2D-3D Lifting 并不会通过单次几何投影直接恢复准确的三维结构。它通过训练得到的 Query 特征、跨相机采样、3D 卷积和 Occupancy 监督，逐步建立合理的三维场景表征。</p>
+<p>这也是单目或多目视觉 Occupancy Prediction 存在几何不确定性的根本原因。</p>
+<h2 id="multi-scale-3d-volume">八、第六步：Multi-scale 3D Volume 如何构建和融合？<a class="headerlink" href="#multi-scale-3d-volume" title="Permanent link">¶</a></h2>
+<p>回到论文 Figure 2 和第 3.4 节。</p>
+<p>为什么 SurroundOcc 在获得 3D Volume Features 之后，还需要一个类似 U-Net 的多尺度结构？</p>
+<p>原因在于三维场景重建要求兼顾：</p>
+<ul>
+<li>大范围的三维空间上下文。</li>
+<li>物体整体结构与语义。</li>
+<li>细小物体、边缘、路面等高分辨率几何细节。</li>
+</ul>
+<p>因此，作者分别从三个尺度的二维 FPN 特征中构建 3D Volume Features，然后逐步上采样。</p>
+<h3 id="81-2d-3d-feature-extraction">8.1 三个不同尺度的 2D-3D Feature Extraction<a class="headerlink" href="#81-2d-3d-feature-extraction" title="Permanent link">¶</a></h3>
+<p>实际配置为：</p>
+<p>粗尺度</p>
+<h3 id="25252">25×25×2<a class="headerlink" href="#25252" title="Permanent link">¶</a></h3>
+<p>512 通道 · 6 层 Attention</p>
+<p>中尺度</p>
+<h3 id="50504">50×50×4<a class="headerlink" href="#50504" title="Permanent link">¶</a></h3>
+<p>256 通道 · 3 层 Attention</p>
+<p>细尺度</p>
+<h3 id="1001008">100×100×8<a class="headerlink" href="#1001008" title="Permanent link">¶</a></h3>
+<p>128 通道 · 1 层 Attention</p>
+<p>最终输出</p>
+<h3 id="20020016">200×200×16<a class="headerlink" href="#20020016" title="Permanent link">¶</a></h3>
+<p>3D Decoder 上采样获得</p>
+<p>有两个设计需要重点关注。</p>
+<p>首先，不同尺度分别具有自己的 Volume Queries。 每个尺度从对应尺度的二维特征中，通过各自的 Transformer 构建三维体素特征。</p>
+<p>其次，粗尺度使用更多 Transformer Layers，细尺度使用更少 Layers。原因可以从计算效率和语义特征需求理解：粗尺度拥有较少的 Queries，适合通过多轮注意力与 3D 卷积建立深层次空间语义；细尺度的 Query 数量较大，采用更浅的网络控制计算成本，同时保留高分辨率信息。</p>
+<h3 id="82-3d-deconvolution">8.2 如何进行 3D Deconvolution 上采样？<a class="headerlink" href="#82-3d-deconvolution" title="Permanent link">¶</a></h3>
+<p>假设粗尺度输出：</p>
+<div class="arithmatex">\[ F_0\in\mathbb R^{C_0\times25\times25\times2} \]</div>
+<p>通过步长为 2 的 3D 转置卷积（Deconv3D）：</p>
+<div class="arithmatex">\[ \operatorname{Deconv3D}(F_0) \in \mathbb R^{C_1\times50\times50\times4} \]</div>
+<p>这样就实现了三维空间三个轴的同时上采样。</p>
+<p>接下来将它与对应尺度的 3D Volume Features 融合：</p>
+<div class="arithmatex">\[ \boxed{ Y_j=F_j+\operatorname{Deconv3D}(Y_{j-1}) } \]</div>
+<p>这就是论文公式（3）。</p>
+<p>其中：</p>
+<ul>
+<li><span class="arithmatex">\(Y_{j-1}\)</span>：前一级的低分辨率三维体素特征。</li>
+<li><span class="arithmatex">\(\operatorname{Deconv3D}(Y_{j-1})\)</span>：上采样后的特征。</li>
+<li><span class="arithmatex">\(F_j\)</span>：当前尺度通过 2D-3D Attention 获得的 3D Volume Features。</li>
+<li><span class="arithmatex">\(Y_j\)</span>：融合后得到的当前尺度特征。</li>
+</ul>
+<p>完整空间分辨率变化为：</p>
+<div class="arithmatex">\[ 25\times25\times2 \]</div>
+<div class="arithmatex">\[ \downarrow\ \operatorname{Deconv3D} \]</div>
+<div class="arithmatex">\[ 50\times50\times4 \]</div>
+<div class="arithmatex">\[ \downarrow\ \operatorname{Deconv3D} \]</div>
+<div class="arithmatex">\[ 100\times100\times8 \]</div>
+<div class="arithmatex">\[ \downarrow\ \operatorname{Deconv3D} \]</div>
+<div class="arithmatex">\[ 200\times200\times16 \]</div>
+<p>在中间两级，融合来自相应尺度的 2D-3D Attention 特征。这相当于将低分辨率的高层语义，与高分辨率的空间细节结合起来。</p>
+<p>需要注意，最终的 200×200×16 特征是通过 3D Decoder 生成的，作者的 nuScenes 配置没有为这个最终尺度再创建一套 640,000 个独立的 Cross-Attention Queries。</p>
+<h3 id="83-occupancy">8.3 为什么每个尺度都要预测 Occupancy？<a class="headerlink" href="#83-occupancy" title="Permanent link">¶</a></h3>
+<p>如果仅使用最终分辨率的 Occupancy Loss，浅层和中间层主要通过最终输出的梯度间接接受监督。</p>
+<p>SurroundOcc 则在四个输出尺度分别设置 Occupancy Prediction Head，形成多尺度监督：</p>
+<div class="arithmatex">\[ \mathcal L = \sum_{j=0}^{3} \alpha_j\mathcal L_j \]</div>
+<p>其中不同尺度的 GT 由最终的 Occupancy GT 下采样得到。</p>
+<p>在作者的实现中，从粗到细四个尺度的 Loss 权重为：</p>
+<div class="arithmatex">\[ \alpha=(0.125,\ 0.25,\ 0.5,\ 1.0) \]</div>
+<p>高分辨率预测获得更大的监督权重。</p>
+<p>GitHub</p>
+<p>对于语义 Occupancy 任务，每个体素最终预测一个类别分布：</p>
+<div class="arithmatex">\[ P(y_{i,j,k}=c\mid I_1,\ldots,I_N) \]</div>
+<p>其中 <span class="arithmatex">\(c=0\)</span> 表示空闲类别，其余类别对应车辆、行人、建筑物、植被等语义类别。</p>
+<p>在 nuScenes 配置中，最终预测 17 类，包括 16 个语义类别和一个 Empty 类别。多尺度训练还使用了 Cross-Entropy、Semantic Scaling Loss 和 Geometric Scaling Loss。</p>
+<p>GitHub</p>
+<p>GitHub</p>
+<h2 id="2d-3d-spatial-attention">九、将整个 2D-3D Spatial Attention 用伪代码串起来<a class="headerlink" href="#2d-3d-spatial-attention" title="Permanent link">¶</a></h2>
+<p>下面这段伪代码可以作为你之后阅读 SurroundOcc 源码的主线。它概括了数据流，省略了 Batch 维度处理、归一化层和具体 CUDA 算子的实现。</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a># 1. 六路相机分别提取多尺度图像特征image_features = FPN(Backbone(images))volume_features = []# 2. 为每个尺度独立构建 3D Volumefor level in range(3):    feat_2d = image_features[level]    H, W, Z = volume_shapes[level]    # 每个 3D 体素有一个可学习 Query    queries = volume_embeddings[level]   # [H*W*Z, C]    # 根据规则网格生成固定的三维体素中心    points_3d = build_voxel_centers(H, W, Z, pc_range)    # 将每个体素中心投影到六路相机    points_2d, valid_mask = project_to_cameras(        points_3d, camera_matrices    )    # 3. 多个 Transformer Layer 迭代更新    for layer in transformer_layers[level]:        # 为每个有效相机计算采样偏移和权重        sampled_features = deformable_cross_attention(            queries,            feat_2d,            points_2d,            valid_mask        )        # Attention + FFN + Residual + Norm
+</code></pre></div>
+<p>如果你希望对照开源工程，可以从以下四处代码开始阅读：</p>
+<ul>
+<li><a href="https://github.com/weiyithu/SurroundOcc/blob/main/projects/mmdet3d_plugin/surroundocc/dense_heads/occ_head.py?utm_source=chatgpt.com">occ_head.py</a>：创建三维 Query、调用各尺度 Transformer、执行 3D Decoder。</li>
+<li><a href="https://github.com/weiyithu/SurroundOcc/blob/main/projects/mmdet3d_plugin/surroundocc/modules/encoder.py?utm_source=chatgpt.com">encoder.py</a>：生成三维参考点、投影到各相机、更新体素特征。</li>
+<li><a href="https://github.com/weiyithu/SurroundOcc/blob/main/projects/mmdet3d_plugin/surroundocc/modules/spatial_cross_attention.py?utm_source=chatgpt.com">spatial_cross_attention.py</a>：有效相机筛选、Deformable Attention 采样、多相机特征聚合。</li>
+<li><a href="https://github.com/weiyithu/SurroundOcc/blob/main/projects/configs/surroundocc/surroundocc.py?utm_source=chatgpt.com">surroundocc.py</a>：实际的体素分辨率、Query 维度、采样点数量、Transformer 深度等参数。</li>
+</ul>
+<h2 id="bevformeroccnet">十、最后再和 BEVFormer、OccNet 对比一下<a class="headerlink" href="#bevformeroccnet" title="Permanent link">¶</a></h2>
+<p>考虑到你前面学习了 BEVFormer、OccNet 以及 Sparse4D，我认为最值得真正理解的是三种方法对空间 Query 的设计思路。</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>BEVFormer</th>
+<th>OccNet</th>
+<th>SurroundOcc</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>主要空间表征</td>
+<td>2D BEV</td>
+<td>BEV → 3D Occ</td>
+<td>3D Volume</td>
+</tr>
+<tr>
+<td>Query 对应位置</td>
+<td><span class="arithmatex">\((x,y)\)</span></td>
+<td>BEV 网格</td>
+<td><span class="arithmatex">\((x,y,z)\)</span></td>
+</tr>
+<tr>
+<td>二维图像采样</td>
+<td>BEV Query 使用不同高度的参考点</td>
+<td>先通过 BEVFormer 构建 BEV 特征</td>
+<td>每个体素中心独立投影</td>
+</tr>
+<tr>
+<td>高度信息处理</td>
+<td>一个 BEV Query 聚合多个高度的图像信息</td>
+<td>通道映射与 Reshape 恢复高度维</td>
+<td>显式保留三维体素索引</td>
+</tr>
+<tr>
+<td>空间信息交互</td>
+<td>BEV Attention 等</td>
+<td>BEV 表征及后续 3D 建模</td>
+<td>3D Conv</td>
+</tr>
+<tr>
+<td>最终输出</td>
+<td>BEV Features</td>
+<td>3D Occupancy</td>
+<td>3D Occupancy</td>
+</tr>
+</tbody>
+</table>
+<p>以 BEVFormer 为例，同一个 BEV Query 可以使用不同高度的三维参考点，从多个二维视角中聚合信息：</p>
+<div class="arithmatex">\[ Q_{x,y}\leftarrow \operatorname{Attention} \big(P(x,y,z_1),P(x,y,z_2),\ldots\big) \]</div>
+<p>但最终的 BEV Query 仍对应二维空间 <span class="arithmatex">\((x,y)\)</span>，不同高度的信息会被聚合到该 Query 的特征中。</p>
+<p>SurroundOcc 则为各高度分别设置 Query：</p>
+<div class="arithmatex">\[ Q_{x,y,z_1},\quad Q_{x,y,z_2},\quad Q_{x,y,z_3} \]</div>
+<p>每个 Query 独立进行图像采样与特征更新。</p>
+<p>这样，模型能够在初始特征构建阶段就分别表达同一水平位置、不同高度处的空间信息，例如道路、车辆表面、树冠或者建筑物的不同高度部分。</p>
+<p>论文第 3 页 Figure 3 正是通过图示强调这一差异。</p>
+<p>从表征能力上看，直接构建 3D Volume 能够保留更细致的高度信息；代价是三维 Query 数量及后续 3D Conv 的计算和显存开销。</p>
+<p>作者的消融实验也支持这一设计：在相同实验设置下，BEV-based Attention 的 SSC mIoU 为 18.94%，SurroundOcc 使用 3D-based Attention 后达到 20.30%。</p>
+<p>另外，结合你之前关注的 Occupancy GT 问题，还要留意论文第 4.2 节的一点：SurroundOcc 使用多帧 LiDAR 拼接、Poisson Surface Reconstruction 和体素化构建 Dense GT，其主要目标是得到更完整的表面 Occupancy。论文明确指出，考虑到 LiDAR 扫描的是物体表面，生成的也是表面占据表示；它并未通过这一流程可靠地恢复所有物体内部体素的真实占据状态。</p>
+<h2 id="_3">十一、如何判断自己真正理解了这套机制？<a class="headerlink" href="#_3" title="Permanent link">¶</a></h2>
+<p>可以用下面五个问题检验：</p>
+<ol>
+<li>Volume Query 的空间位置如何产生？ 来自规则三维网格，通常取体素中心；Query 自身的特征向量通过学习得到。</li>
+<li>2D-3D Lifting 如何完成？ 将三维参考点投影到多个相机，使用 Query 预测偏移和注意力权重，对二维图像特征进行可变形采样，并将特征聚合回对应的三维 Query。</li>
+<li>为什么还需要 3D Conv？ 用于建立相邻体素的空间关联，帮助网络学习物体结构、空间连续性和上下文信息。</li>
+<li>Query 是否会反复更新？ 会。粗、中、细三个尺度分别使用 6、3、1 层 Transformer；体素参考点固定，Query 特征以及各层的可学习采样位置会变化。</li>
+<li>模型如何学会区分同一相机射线上不同深度的体素？ 依靠独立的三维 Query、相机几何、多视角约束、三维空间上下文，以及密集 Occupancy GT 的训练监督。</li>
+</ol>
+<p>最终，SurroundOcc 的整套机制可以用一个公式概括：</p>
+<div class="arithmatex">\[ \boxed{ \begin{aligned} \text{3D Volume Queries} &amp;\xrightarrow{\text{3D}\to\text{2D Projection}} \text{Image Sampling}\\ &amp;\xrightarrow{\text{Deformable Cross-Attention}} \text{3D Feature Aggregation}\\ &amp;\xrightarrow{\text{3D Conv + Iteration}} \text{3D Volume Features}\\ &amp;\xrightarrow{\text{Multi-scale 3D Decoder}} \text{Dense Occupancy} \end{aligned} } \]</div>
+<p>从技术演进角度看，SurroundOcc 的重要性在于：它将 BEVFormer 的基于 Query 的跨视角特征聚合扩展到完整的三维空间，使网络能够直接学习统一的 3D Voxel Representation，并以此完成场景级的几何与语义预测。这套思路也是理解后续基于 3D Query 的 Occupancy Prediction 方法的一个重要基础。</p>
+
+
+
+
+
+
+
+  
+    
+  
+  
+    
+  
+
+
+  <aside class="md-source-file">
+    
+      
+  <span class="md-source-file__fact">
+    <span class="md-icon" title="最后更新">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"></path></svg>
+    </span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="2026年12月9日 08:55:45 UTC">2026年12月9日</span>
+  </span>
+
+    
+    
+      
+  <span class="md-source-file__fact">
+    <span class="md-icon" title="创建日期">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14.47 15.08 11 13V7h1.5v5.25l3.08 1.83c-.41.28-.79.62-1.11 1m-1.39 4.84c-.36.05-.71.08-1.08.08-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8c0 .37-.03.72-.08 1.08.69.1 1.33.32 1.92.64.1-.56.16-1.13.16-1.72 0-5.5-4.5-10-10-10S2 6.5 2 12s4.47 10 10 10c.59 0 1.16-.06 1.72-.16-.32-.59-.54-1.23-.64-1.92M18 15v3h-3v2h3v3h2v-3h3v-2h-3v-3z"></path></svg>
+    </span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="2026年12月9日 08:55:45 UTC">2026年12月9日</span>
+  </span>
+
+    
+    
+    
+  </aside>
+
+
+
+
+
+  <script src="https://giscus.app/client.js" data-repo="Gongzihang6/Algorithm-Introduction-Questions" data-repo-id="R_kgDOOJYVMA" data-category="General" data-category-id="DIC_kwDOOJYVMM4C0KG2" data-mapping="pathname" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-theme="preferred_color_scheme" data-lang="zh-CN" crossorigin="anonymous" async="">
+  </script>
+
+                
+
+  
+  <script src="https://giscus.app/client.js" data-repo="Gongzihang6/Algorithm-Introduction-Questions" data-repo-id="R_kgDOOJYVMA" data-category="General" data-category-id="DIC_kwDOOJYVMM4C0KG2" data-mapping="pathname" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-theme="preferred_color_scheme" data-lang="zh-CN" crossorigin="anonymous" async="">
+  </script>
+
+
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden="">
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"></path></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright © 2026 Gongzihang6
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["toc.follow", "navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.suggest", "search.highlight"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  
+<script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(()=>{ lightbox.reload(); });
+</script></body></html>
