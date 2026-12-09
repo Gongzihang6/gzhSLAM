@@ -152,6 +152,9 @@ nav:
                 - paper/DETR/DETR.md
           - DINOv3:
                 - paper/DINOv3/DINOv3.md
+                - paper/DINOv3/DINOv3算法详解.md
+                - paper/DINOv3/DINOv3训练过程总结.md
+                - paper/DINOv3/常见问题.md
           - DepthAnything3:
                 - paper/DepthAnything3/DA3.md
           - D4RT:
@@ -171,6 +174,8 @@ nav:
                 - paper/ORB-SLAM/ORB-SLAM.md
           - DVLC:
                 - paper/DVLC/DVLC.md
+          - DVGT:
+                - paper/DVGT/DVGT2.md
     - SLAM面经:
           - SLAM面经/SLAM面经1.md
           - SLAM面经/视觉SLAM.md
@@ -188,7 +193,13 @@ nav:
           - 其他/cvparallel_for_并行.md
           - 其他/Lidar_cam_calibration.md
           - 其他/Deformable-Attention.md
+          - 其他/BN和LN.md
+          - 其他/volatile关键字.md
+          - 其他/单例.md
           - 其他/点云描述符/Scan-Context.md
+          - 生成算法:
+                - 其他/生成算法/DDPM.md
+                - 其他/生成算法/VAE.md
 # 右上角展示GitHub仓库
 repo_url: https://github.com/Gongzihang6/gzhSLAM
 repo_name: Gongzihang6/gzhSLAM
